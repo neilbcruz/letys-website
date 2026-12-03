@@ -102,7 +102,7 @@ export default function HeroBanner({
                   </NavLink>
                   <NavLink
                     to="/locations"
-                    className="text-sm font-semibold text-fg-emphasis underline decoration-fg-emphasis/50 underline-offset-4 hover:decoration-fg-emphasis transition-colors"
+                    className="py-1.5 text-sm font-semibold text-fg-emphasis underline decoration-fg-emphasis/50 underline-offset-4 hover:decoration-fg-emphasis transition-colors"
                     style={{ textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}
                   >
                     4 branches across Laguna — hours &amp; directions

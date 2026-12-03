@@ -10,6 +10,7 @@ target_fingerprint: "sha256:1a67a649d6056c36cd9263df9c3c9a08ab80ac6705f6b03d6d99
 target_path: /mnt/fast/github/letys-website/src/pages/HomePage.tsx
 timestamp: 2026-11-02T11-12-27Z
 slug: src-pages-homepage-tsx
+closed: true
 ---
 # Design Critique — `/` (home), post-fix-loop re-run
 

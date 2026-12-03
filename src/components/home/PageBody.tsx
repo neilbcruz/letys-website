@@ -88,19 +88,19 @@ export default function PageBody() {
                 <div className="absolute -left-[45px] top-0 w-6 h-6 rounded-full bg-brand-fill text-fg-on-brand flex items-center justify-center text-sm font-bold">1</div>
                 <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-accent-fg">1976</p>
                 <h3 className="mb-2 text-2xl font-bold text-brand">Humble Beginnings</h3>
-                <p className="text-lg text-fg-base">Leticia "Lety" Ocampo Belarmino started with one oven and a simple goal: earn extra for her kids' schooling by baking what she loved. Her buko pie became a neighborhood favorite.</p>
+                <p className="text-lg text-fg-base max-w-[38rem]">Leticia "Lety" Ocampo Belarmino started with one oven and a simple goal: earn extra for her kids' schooling by baking what she loved. Her buko pie became a neighborhood favorite.</p>
               </div>
               <div className="relative">
                 <div className="absolute -left-[45px] top-0 w-6 h-6 rounded-full bg-brand-fill text-fg-on-brand flex items-center justify-center text-sm font-bold">2</div>
                 <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-accent-fg">The early years</p>
                 <h3 className="mb-2 text-2xl font-bold text-brand">The Recipe That Worked</h3>
-                <p className="text-lg text-fg-base">With young buko — jelly-like immature coconut — and fresh coconut water, Lety perfected a lighter, sweeter, distinctly Filipino recipe. Customers kept coming back.</p>
+                <p className="text-lg text-fg-base max-w-[38rem]">With young buko — jelly-like immature coconut — and fresh coconut water, Lety perfected a lighter, sweeter, distinctly Filipino recipe. Customers kept coming back.</p>
               </div>
               <div className="relative">
                 <div className="absolute -left-[45px] top-0 w-6 h-6 rounded-full bg-brand-fill text-fg-on-brand flex items-center justify-center text-sm font-bold">3</div>
                 <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-accent-fg">Today</p>
                 <h3 className="mb-2 text-2xl font-bold text-brand">Growing Together</h3>
-                <p className="text-lg text-fg-base">Lety manages four branches across Laguna with her family. The same recipe. The same love. The taste that reminds you of home.</p>
+                <p className="text-lg text-fg-base max-w-[38rem]">Lety manages four branches across Laguna with her family. The same recipe. The same love. The taste that reminds you of home.</p>
               </div>
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function PageBody() {
                 </h3>
                 <p className="mb-4 text-lg text-fg-base">Open daily: <span className="font-semibold text-brand">6:00 AM to 6:00 PM</span></p>
                 <p className="text-sm">
-                  <NavLink to="/availability" className="font-semibold text-accent-fg hover:text-brand transition-colors">
+                  <NavLink to="/availability" className="inline-block py-1.5 -my-1.5 font-semibold text-accent-fg hover:text-brand transition-colors">
                     Come early, we sell out fast — see what's in stock today
                   </NavLink>
                 </p>
