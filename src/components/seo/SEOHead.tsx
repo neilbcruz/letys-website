@@ -44,7 +44,6 @@ export default function SEOHead({ pageKey, customMeta }: SEOHeadProps) {
 
       {/* Additional SEO Meta Tags */}
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      <meta name="theme-color" content="#014723" />
       <meta name="author" content="Lety's Buko Pie" />
       <meta name="robots" content="index, follow" />
       <meta name="googlebot" content="index, follow" />
@@ -90,8 +89,6 @@ export default function SEOHead({ pageKey, customMeta }: SEOHeadProps) {
         </>
       )}
 
-      {/* Manifest */}
-      <link rel="manifest" href="/site.webmanifest" />
 
       {/* Preconnect to external domains */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />

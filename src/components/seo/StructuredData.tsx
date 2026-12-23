@@ -33,7 +33,7 @@ function generateLocalBusinessSchema() {
     alternateName: "Lety's Buko Pie & Bakery",
     image: [
       `${SITE_URL}/logo.jpg`,
-      `${SITE_URL}/og-home.jpg`,
+      `${SITE_URL}/og-image.jpg`,
       `${SITE_URL}/images/buko_pie-3.jpg`
     ],
     description: "Authentic Filipino buko pie and baked goods since 1997. Famous for our delicious buko pie, pineapple pie, and traditional pasalubong treats.",

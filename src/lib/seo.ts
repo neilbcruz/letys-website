@@ -106,7 +106,7 @@ export const PAGE_META: Record<string, PageMeta> = {
     og: {
       title: "Lety's Buko Pie - Home of the Authentic Buko Pie",
       description: "Taste the legacy! Lety's Buko Pie has been serving the best buko pie in Laguna since 1976. Visit us today!",
-      image: `${SITE_URL}/og-home.jpg`,
+      image: `${SITE_URL}/og-image.jpg`,
       url: SITE_URL
     }
   },
@@ -125,7 +125,7 @@ export const PAGE_META: Record<string, PageMeta> = {
     og: {
       title: "Our Products - Fresh from Lety's Buko Pie",
       description: "From our famous buko pie to traditional Filipino delicacies, explore our complete selection of freshly baked treats.",
-      image: `${SITE_URL}/og-products.jpg`,
+      image: `${SITE_URL}/og-image.jpg`,
       url: `${SITE_URL}/products`
     }
   },
