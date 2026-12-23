@@ -49,10 +49,11 @@ export const IMAGES = {
   CASSAVA: getResponsiveImage('cassava-10'),
   PASALUBONG: getResponsiveImage('pasalubong-2'),
   MAIN_STORE: getResponsiveImage('location-main'),
-  LETYS_LOGO: getResponsiveImage('letys-logo'),
-  LETYS_LOGO2: getResponsiveImage('letys-logo2'),
   HERO: getResponsiveImage('lbp-hero'),
   HERO_NARROW: getResponsiveImage('lbp-hero-narrow'),
 } as const;
 
 export type ImageKey = keyof typeof IMAGES;
+
+/** Brand kit primary mark, copied byte-for-byte from docs/brand-kit/assets/logo-primary-gold.svg to public/logos/. */
+export const LOGO_PRIMARY_GOLD = '/logos/logo-primary-gold.svg';

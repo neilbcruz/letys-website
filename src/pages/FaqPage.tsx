@@ -64,7 +64,7 @@ export default function FaqPage() {
                         className="p-6 pt-0 bg-surface-base"
                         id={`faq-answer-${index}`}
                       >
-                        <div className="py-2 pl-6 text-lg leading-relaxed text-fg-base border-l-4 border-accent">
+                        <div className="py-2 pl-6 text-lg leading-relaxed text-fg-base border-l-4 border-brand">
                           {item.answer}
                         </div>
                       </DisclosurePanel>

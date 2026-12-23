@@ -242,28 +242,6 @@
     transform: translateY(-2px);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .logo-plate {
-      background-color: oklch(35% 0.015 92) !important;
-      border-color: oklch(76% 0.04 92) !important;
-      box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
-    }
-
-    :root:not([data-theme='light']) .header-logo-image {
-      filter: brightness(1.18) saturate(0.92);
-    }
-  }
-
-  :root[data-theme='dark'] .logo-plate {
-    background-color: oklch(80% 0.03 92) !important;
-    border-color: oklch(76% 0.04 92) !important;
-    box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
-  }
-
-  :root[data-theme='dark'] .header-logo-image {
-    filter: brightness(1.18) saturate(0.92);
-  }
-
   .ui-chip {
     @apply rounded-full border border-stroke-default bg-surface-subtle text-fg-base transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:bg-surface-muted;
   }
@@ -294,7 +272,7 @@
   }
 
   .product-badge-accent {
-    @apply border-accent bg-accent text-on-accent;
+    @apply border-transparent bg-accent text-on-accent;
   }
 
   .product-badge-error {

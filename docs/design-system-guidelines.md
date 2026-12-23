@@ -49,3 +49,4 @@ Brand green is split into two roles because one value can't be both a readable f
 - Yellow is an accent for selected brand moments, not a dominant surface.
 - Neutral and warm off-white surfaces should carry most page structure.
 - Hero text over imagery should use scrims or gradients that preserve image visibility while keeping text readable.
+- Brand token values, the gold-as-field-only rule, and the deep-amber focus ring rule for both repos: `docs/brand-kit-application.md` (proposal).

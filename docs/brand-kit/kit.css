@@ -1,0 +1,149 @@
+/* Lety's Buko Pie owner brand kit: shared styles for every page.
+   No scripts, no web fonts, no network requests. The palette is the logo's own colors. */
+/* impeccable-disable cream-palette -- Cream #FFF8E5 is the owner's own palette color, named for web pages in the approved export */
+/* impeccable-disable overused-font -- Fraunces and Figtree are the export's own faces; the stack keeps them first with local fallbacks */
+:root {
+  --green: #014723;   /* Palm Green: logo lettering */
+  --gold: #F9C301;    /* Lety's Gold: logo square */
+  --buko: #8FC337;    /* Young Buko: coconut accent */
+  --crust: #8A4B14;   /* Pie Crust: prices */
+  --cream: #FFF8E5;
+  --paper: #F1E9D2;   /* photo slot fill in the original boards */
+  --display: Fraunces, Georgia, "Times New Roman", serif;
+  --body: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--green); font-family: var(--body); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--green); text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.15em; }
+a:hover { color: var(--crust); }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+/* Screen chrome around each sheet (hidden when printing) */
+.bar { padding: 8px 16px; background: var(--green); }
+.bar a { color: var(--cream); display: inline-block; padding: 8px 0; }
+.bar a:hover { color: var(--gold); }
+.bar :focus-visible { outline-color: var(--gold); }
+main { padding: 16px; display: grid; gap: 16px; justify-items: center; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0; text-align: center; }
+.howto { margin: 0; max-width: 48ch; text-align: center; }
+
+/* Entry page */
+main.kit { max-width: 960px; width: 100%; margin: 0 auto; padding: 24px 16px 48px; gap: 32px; justify-items: stretch; }
+.kit h1 { text-align: left; font-size: 2rem; }
+.kit section { display: grid; gap: 12px; }
+.kit h2 { font-family: var(--display); font-size: 1.375rem; line-height: 1.2; margin: 0; }
+.kit h3 { font-size: 1rem; margin: 0; }
+.kit p { margin: 0; max-width: 65ch; }
+.kit, .kit section { grid-template-columns: minmax(0, 1fr); }
+.kit section > ul:not(.logos, .chips, .templates) { margin: 0; max-width: 65ch; padding-left: 1.2em; display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.logos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 16px; }
+.logos li, .logos figure { min-width: 0; }
+.logos figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+.logos .swatch.cream { background: var(--cream); }
+.logos .swatch.green { background: var(--green); }
+.logos .swatch.white { background: #fff; }
+.logos img { width: 100%; aspect-ratio: 1; }
+.logos figcaption { font-size: 0.9375rem; line-height: 1.4; }
+.logos b { display: block; font-size: 1rem; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.chips li { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9375rem; }
+.chip { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--green); }
+.chip.gold { background: var(--gold); } .chip.green { background: var(--green); } .chip.cream { background: var(--cream); }
+.chip.buko { background: var(--buko); } .chip.crust { background: var(--crust); }
+.templates { list-style: none; padding: 0; display: grid; gap: 8px; }
+.templates a { display: inline-block; padding: 6px 0; font-weight: 700; }
+.templates span { display: block; font-size: 0.9375rem; }
+
+/* Sheets: original board proportions, scaled to the viewport with container units */
+.sheet {
+  --w: 1080px;
+  --ratio: 4 / 5;
+  --gap: 3.33cqw;                 /* 36 px on the 1080 px boards */
+  position: relative;
+  width: min(100%, var(--w));
+  aspect-ratio: var(--ratio);
+  container-type: inline-size;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 5.93%;                 /* 64 / 1080 */
+  background: var(--cream);
+  color: var(--green);
+}
+.sheet > * { font-size: max(3.33cqw, 12px); }
+.sheet > * + * { margin-block-start: var(--gap); }
+.sheet > .foot-row, .sheet > .t-foot, .sheet > .logo-end { margin-block-start: auto; }
+.sheet.green { background: var(--green); color: var(--cream); }
+.sheet.gold { background: var(--gold); color: var(--green); }
+.sheet.center { align-items: center; text-align: center; }
+.sheet.spread { justify-content: space-between; }
+.sheet.spread > * + * { margin-block-start: 0; }
+.sheet.a4 { --w: 794px; --ratio: 210 / 297; --gap: 4.03cqw; padding: 7.05%; background: var(--green); color: var(--cream); }
+.sheet.square { --w: 800px; --ratio: 1; --gap: 4.5cqw; padding: 6%; background: var(--gold); color: var(--green); }
+.sheet.story { --ratio: 9 / 16; --gap: 3cqw; padding: 23.15% 6.67% 31.5%; align-items: center; text-align: center; }
+
+.t-title { font-family: var(--display); font-weight: 700; line-height: 1.1; margin: 0; font-size: max(10cqw, 20px); }
+.a4 .t-title { font-size: max(8.06cqw, 20px); color: var(--gold); text-align: center; }
+.square .t-title, .story .t-title { font-size: max(8.89cqw, 20px); }
+.gold-title { color: var(--gold); }
+.copy { margin: 0; line-height: 1.5; }
+.t-foot { margin: 0; text-align: center; font-size: max(2.78cqw, 11px); }
+.price { margin: 0; font-size: max(6.67cqw, 16px); font-weight: 700; color: var(--crust); }
+.sheet img.logo { flex: none; }
+.sheet .logo-xl { width: 48.1cqw; }   /* 520 / 1080 */
+.sheet .logo-l { width: 28cqw; }
+.sheet .logo-m { width: 23.1cqw; }    /* 250 / 1080 */
+.sheet .logo-end { align-self: center; }
+
+.slot { width: 100%; flex: none; display: grid; place-items: center; text-align: center; background: var(--paper); color: var(--green); border-radius: 2.22cqw; font-size: max(2.78cqw, 11px); }
+.slot.photo { height: 70.4cqw; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
+.slot.photo img { width: 100%; height: 100%; object-fit: cover; }
+.slot.photo.short { height: 68.5cqw; }
+.story .slot { background: var(--cream); height: 60cqw; }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3cqw; }
+
+/* Fill-in fields: a label plus a ruled line, readable in grayscale */
+.fields { display: grid; gap: 4.5cqw; width: 100%; }
+.field { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 3cqw; border-bottom: 3px solid currentColor; padding-bottom: 1.5cqw; font-size: max(3.75cqw, 12px); break-inside: avoid; }
+.field .lbl { font-weight: 700; text-align: left; }
+.field .blank { min-height: 1.2em; }
+.rows { display: grid; gap: 2.2cqw; }
+.row, .block { border-bottom: 2px solid currentColor; padding-bottom: 2cqw; font-size: max(3.33cqw, 12px); break-inside: avoid; }
+.branch { font-weight: 700; margin: 0; line-height: 1.3; }
+.line { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 2.5cqw; margin-block-start: 1.2cqw; }
+.line .lbl { font-size: 0.75em; }
+.line .blank { display: block; border-bottom: 2px solid currentColor; min-height: 1.1em; }
+.qr-item { display: flex; align-items: center; gap: 3cqw; text-align: left; font-size: max(3.33cqw, 12px); break-inside: avoid; }
+.qr { width: 13cqw; aspect-ratio: 1; flex: none; background: var(--cream); border: 3px dashed var(--green); border-radius: 1cqw; }
+.qr-item .lbl { margin: 0; }
+.qr-item .lbl b { display: block; }
+
+/* Price board */
+.prices { width: 100%; border-collapse: collapse; font-size: max(4.53cqw, 12px); }
+.prices th { text-align: left; font-weight: 700; border-bottom: 3px solid currentColor; padding: 0 0 1.5cqw; }
+.prices td { border-bottom: 2px solid currentColor; padding: 0 0 1.5cqw; height: 7.5cqw; vertical-align: bottom; }
+/* Light writing fields stay usable with a dark pen on green boards. */
+.prices td, .sheet.green .line .blank { background: var(--cream); color: var(--green); padding-inline: 1cqw; }
+.prices th:last-child, .prices td:last-child { text-align: right; }
+.prices tr { break-inside: avoid; }
+.a4 .logo { width: 27.7cqw; align-self: center; }
+.a4 .t-foot { font-size: max(3.02cqw, 11px); }
+.square .logo { width: 45cqw; }
+
+/* Story safe zones: screen-only markers over the padding the composition keeps clear */
+.safe { position: absolute; left: 0; right: 0; display: grid; place-items: center; border: 2px dashed currentColor; font-size: max(2.78cqw, 11px); pointer-events: none; }
+.safe.top { top: 0; height: 13%; }
+.safe.bottom { bottom: 0; height: 17.7%; }
+
+@page { size: A4; margin: 10mm; }
+@media print {
+  html { background: #fff; }
+  .bar, h1, .howto, .safe { display: none; }
+  main { display: block; padding: 0; }
+  .sheet { width: 100%; }
+  .sheet.story { width: 150mm; margin: 0 auto; }   /* 9:16 at 150 mm wide stays on one page */
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

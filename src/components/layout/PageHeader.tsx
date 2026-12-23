@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { NAV_ITEMS } from '@/data/navItems';
 import { useTheme } from '@/hooks/useTheme';
-import { IMAGES } from '@/lib/images';
+import { LOGO_PRIMARY_GOLD } from '@/lib/images';
 import ModalMenu from './ModalMenu';
 
 export default function PageHeader() {
@@ -73,17 +73,14 @@ export default function PageHeader() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
         <Link to="/" className="shrink-0 rounded-md" aria-label="Lety's Buko Pie - Home">
           <span className="sr-only">Lety's Buko Pie</span>
-          <span className="logo-plate block rounded-lg bg-surface-base/80 px-2 py-1 shadow-sm ring-1 ring-stroke-default/70 backdrop-blur-sm transition-[background-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md">
-            <img
-              src={IMAGES.LETYS_LOGO2.default}
-              srcSet={IMAGES.LETYS_LOGO2.srcSet}
-              sizes="192px"
-              width={192}
-              height={64}
-              alt=""
-              className="header-logo-image h-auto w-32 object-contain sm:w-40 lg:w-44"
-            />
-          </span>
+          {/* Brand kit primary mark: exact kit SVG, square, no plate or filter */}
+          <img
+            src={LOGO_PRIMARY_GOLD}
+            width={512}
+            height={512}
+            alt=""
+            className="h-12 w-12 object-contain"
+          />
         </Link>
 
         <nav
