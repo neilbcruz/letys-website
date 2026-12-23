@@ -53,7 +53,7 @@ export default function ProductCardWithStock({ item }: ProductCardWithStockProps
         {/* Discount Badge */}
         {hasDiscount && discountPercentage > 0 && (
           <div className="absolute top-4 left-4">
-            <span className="product-badge product-badge-error">
+            <span className="product-badge product-badge-accent">
               {discountPercentage}% OFF
             </span>
           </div>
@@ -62,7 +62,7 @@ export default function ProductCardWithStock({ item }: ProductCardWithStockProps
         {/* Signature Badge (for Buko Pie) */}
         {isSignature && !hasDiscount && (
           <div className="absolute top-4 left-4">
-            <span className="product-badge product-badge-accent">
+            <span className="product-badge bg-brand-fill text-fg-on-brand border-brand-fill">
               Signature
             </span>
           </div>
