@@ -80,6 +80,8 @@ export default function LocationsMap({
           key={loc.id}
           position={[loc.coords.lat, loc.coords.lng]}
           icon={activeLocation === loc.id ? activeIcon : DefaultIcon}
+          title={loc.name}
+          alt={`${loc.name} location`}
           eventHandlers={{
             click: () =>
               setActiveLocation(activeLocation === loc.id ? null : loc.id),

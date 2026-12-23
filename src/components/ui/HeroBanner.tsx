@@ -94,7 +94,7 @@ export default function HeroBanner({
                     className={`status-chip inline-flex items-center ${
                       mainStatus.isOpen
                         ? 'border-status-success-border bg-status-success-bg text-status-success-fg'
-                        : 'border-status-error-border bg-status-error-bg-muted text-status-error-fg'
+                        : 'border-stroke-default bg-surface-muted text-fg-muted'
                     }`}
                   >
                     {mainStatus.label}

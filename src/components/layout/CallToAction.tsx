@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface CTAButton {
   label: string;
@@ -94,7 +95,12 @@ function CTAButton({ label, onClick, href, variant = 'primary' }: CTAButton) {
   const baseClasses = `text-lg btn-${variant}`;
 
   if (href) {
-    return (
+    // In-app routes go through the router; mailto:/tel:/external stay plain anchors
+    return href.startsWith('/') ? (
+      <Link to={href} className={baseClasses}>
+        {label}
+      </Link>
+    ) : (
       <a href={href} className={baseClasses}>
         {label}
       </a>
@@ -115,7 +121,7 @@ export function ContactCTA({ className = '' }: { className?: string }) {
   return (
     <CallToAction
       title="Still have questions?"
-      description="Our team is here to help! Send us a message and we'll get back to you as soon as possible."
+      description="Send us a message and we'll get back to you."
       buttons={[
         { label: 'Email Us', href: 'mailto:hello@letysbukopie.com', variant: 'primary' },
         { label: 'Visit Our Stores', href: '/locations', variant: 'secondary' },

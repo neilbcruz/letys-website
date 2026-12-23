@@ -43,7 +43,7 @@ function LocationInventoryPreview({ location }: { location: Location }) {
   if (loading) {
     return (
       <div className="p-4 mt-4 bg-surface-subtle rounded-lg border border-stroke-default" role="status" aria-live="polite" aria-busy="true">
-        <p className="text-sm text-fg-muted">Loading inventory...</p>
+        <p className="text-sm text-fg-muted">Loading inventory…</p>
       </div>
     );
   }
@@ -64,7 +64,7 @@ function LocationInventoryPreview({ location }: { location: Location }) {
         <div className="space-y-2">
           {items.slice(0, 5).map(item => (
             <div key={item.itemId} className="flex justify-between items-center text-sm">
-              <span className="flex-1 font-medium text-fg-base truncate">
+              <span className="flex-1 font-medium text-fg-base">
                 {item.name}
               </span>
               <StockBadge
@@ -119,7 +119,7 @@ export default function LocationsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-surface-subtle">
+    <div className="w-full min-h-dvh bg-surface-subtle">
       <SEOHead pageKey="locations" />
       {LOCATIONS.map(loc => (
         <LocationSchema key={loc.id} locationId={loc.id} />
@@ -128,7 +128,7 @@ export default function LocationsPage() {
       {/* Header */}
       <HeroBanner
         variant="narrow"
-        title={<>Visit <span className="text-accent">Our Stores</span> in Los Baños</>}
+        title={<>Visit <span className="underline decoration-accent decoration-4 underline-offset-8">Our Stores</span> in Los Baños</>}
         icon={<MapPin size={32} aria-hidden="true" />}
       />
 
@@ -156,7 +156,7 @@ export default function LocationsPage() {
       </PageSection>
 
       {/* Location Cards */}
-      <main id="main-content" tabIndex={-1}>
+      <div>
         <PageSection variant="gradient-alt">
           <PageSectionContent>
             <div className="mb-12">
@@ -175,24 +175,7 @@ export default function LocationsPage() {
                 return (
                   <article
                     key={loc.id}
-                    className={`card-elevated overflow-hidden border border-stroke-default transition-all cursor-pointer hover:border-brand-muted hover:-translate-y-0.5
-                      ${isActive ? 'ring-4 ring-brand' : ''}`}
-                    onClick={() => {
-                      handleLocationClick(loc);
-                      setActiveLocation(loc.id === activeLocation ? null : loc.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleLocationClick(loc);
-                        setActiveLocation(loc.id === activeLocation ? null : loc.id);
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isActive}
-                    aria-label={`${loc.name} location details`}
+                    className={`card-elevated overflow-hidden border border-stroke-default hover:border-brand-muted ${isActive ? 'ring-4 ring-brand' : ''}`}
                   >
                     {/* Image */}
                     <div className="overflow-hidden relative h-56">
@@ -211,9 +194,22 @@ export default function LocationsPage() {
                           <LocationIcon size={56} className="text-fg-on-brand" aria-hidden="true" />
                         </div>
                       )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleLocationClick(loc);
+                            setActiveLocation(isActive ? null : loc.id);
+                          }}
+                          className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold shadow-sm transition-colors ${
+                            isActive ? 'bg-brand-fill text-fg-on-brand' : 'bg-surface-base/95 text-brand hover:bg-brand-surface'
+                          }`}
+                        >
+                          <MapPin size={16} aria-hidden="true" />
+                          {isActive ? 'Hide from map' : 'Show on map'}
+                        </button>
                       <div className="absolute top-4 right-4">
                         <span className={`status-chip ${
-                          isOpen ? 'border-status-success-border bg-status-success-bg text-status-success-fg' : 'border-status-error-border bg-status-error-bg-muted text-status-error-fg'
+                          isOpen ? 'border-status-success-border bg-status-success-bg text-status-success-fg' : 'border-stroke-default bg-surface-muted text-fg-muted'
                         }`}>
                           {isOpen ? 'Open Now' : 'Closed'}
                         </span>
@@ -307,7 +303,7 @@ export default function LocationsPage() {
         <PageSection variant="gradient">
           <InventoryCTA />
         </PageSection>
-      </main>
+      </div>
     </div>
   );
 }

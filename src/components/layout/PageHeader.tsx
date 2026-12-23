@@ -135,7 +135,7 @@ export default function PageHeader() {
                 ? 'border-fg-emphasis/20 bg-surface-inverse/25 text-fg-emphasis hover:bg-fg-emphasis/10'
                 : 'border-stroke-default bg-surface-base/85 text-brand hover:bg-surface-muted hover:text-brand-hover'
             }`}
-            aria-label={themeLabel}
+            aria-label="Dark mode"
             title={themeLabel}
             aria-pressed={resolvedTheme === 'dark'}
           >

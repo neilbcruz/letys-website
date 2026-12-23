@@ -8,14 +8,14 @@ import { FAQ_ITEMS } from '@/data/faqs';
 
 export default function FaqPage() {
   return (
-    <div className="w-full min-h-screen bg-surface-subtle">
+    <div className="w-full min-h-dvh bg-surface-subtle">
       <SEOHead pageKey="faq" />
       <FAQSchema />
 
       {/* Header */}
       <HeroBanner
         variant="narrow"
-        title={<>Common <span className="text-accent">Questions</span></>}
+        title={<>Common <span className="underline decoration-accent decoration-4 underline-offset-8">Questions</span></>}
         icon={<HelpCircle size={32} aria-hidden="true" />}
       />
 
@@ -29,7 +29,7 @@ export default function FaqPage() {
       </section>
 
       {/* FAQ Content */}
-      <main id="main-content" tabIndex={-1}>
+      <div>
         <PageSection>
           <div className="mx-auto max-w-4xl">
             <div className="mb-12 text-center">
@@ -47,7 +47,7 @@ export default function FaqPage() {
                   {({ open }) => (
                     <div className="overflow-hidden card-elevated">
                       <DisclosureButton
-                        className="flex justify-between items-center p-6 w-full text-left transition-all duration-200 hover:bg-brand-muted/5 group"
+                        className="flex justify-between items-center p-6 w-full text-left transition-colors duration-200 hover:bg-brand-muted/5 group"
                         aria-expanded={open}
                         aria-controls={`faq-answer-${index}`}
                       >
@@ -120,7 +120,7 @@ export default function FaqPage() {
             </div>
           </div>
         </PageSection>
-      </main>
+      </div>
     </div>
   );
 }

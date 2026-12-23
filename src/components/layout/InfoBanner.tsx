@@ -50,8 +50,6 @@ export default function InfoBanner({
   return (
     <div
       className={`flex gap-4 items-start p-4 rounded-lg border ${variantStyles[variant]} ${className}`.trim()}
-      role="alert"
-      aria-live="polite"
       aria-label={ariaLabel}
     >
       <BannerIcon className="mt-1 shrink-0" size={24} aria-hidden="true" />

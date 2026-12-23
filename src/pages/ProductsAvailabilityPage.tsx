@@ -45,7 +45,7 @@ function StoreStatusChip({
         'status-chip whitespace-nowrap',
         isOpen
           ? 'border-status-success-border bg-status-success-bg text-status-success-fg'
-          : 'border-status-error-border bg-status-error-bg-muted text-status-error-fg'
+          : 'border-stroke-default bg-surface-muted text-fg-muted'
       )}
     >
       {label}
@@ -128,14 +128,14 @@ export default function ProductsAvailabilityPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-surface-subtle">
+    <div className="w-full min-h-dvh bg-surface-subtle">
       <SEOHead pageKey="availability" />
       {/* ProductsSchema commented out - component not found */}
 
       {/* Header */}
       <HeroBanner
         variant="narrow"
-        title={<>Compare <span className="text-accent">Stock</span> Across Our Stores</>}
+        title={<>Compare <span className="underline decoration-accent decoration-4 underline-offset-8">Stock</span> Across Our Stores</>}
         icon={<TrendingUp size={32} aria-hidden="true" />}
       />
 
@@ -149,7 +149,7 @@ export default function ProductsAvailabilityPage() {
       </section>
 
       {/* Filters */}
-      <section className="sticky top-[84px] z-30 bg-surface-base border-b border-stroke-default shadow-md">
+      <section className="lg:sticky lg:top-[var(--header-h)] z-30 bg-surface-base border-b border-stroke-default shadow-md">
         <div className="py-6 container-width">
           {/* Category Pills */}
           <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
@@ -160,7 +160,7 @@ export default function ProductsAvailabilityPage() {
                   ? 'ui-chip-selected'
                   : 'ui-chip'
               }`}
-              aria-label="All categories"
+              aria-pressed={selectedCategory === ''}
             >
               All
             </button>
@@ -182,20 +182,20 @@ export default function ProductsAvailabilityPage() {
           </div>
           {selectedCategory === 'Main Products' && (
             <p className="mt-3 text-sm text-fg-muted">
-              <span className="font-medium">Note:</span> Showing main products only. Select "All Categories" to see everything.
+              <span className="font-medium">Note:</span> Showing main products only. Select “All” to see everything.
             </p>
           )}
         </div>
       </section>
 
       {/* Content */}
-      <main id="main-content" tabIndex={-1}>
+      <div>
         <section className="section-padding">
           <div className="container-width">
             {/* Loading State */}
             {allLoading && (
               <div role="status" aria-live="polite" aria-busy="true">
-                <LoadingSpinner label="Loading inventory from all stores..." />
+                <LoadingSpinner label="Loading inventory from all stores…" />
               </div>
             )}
 
@@ -366,7 +366,7 @@ export default function ProductsAvailabilityPage() {
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

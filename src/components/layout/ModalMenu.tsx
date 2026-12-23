@@ -19,7 +19,7 @@ export default function ModalMenu({ isOpen, closeModal, resolvedTheme, toggleThe
     <Transition show={isOpen} as={Fragment}>
       <Dialog
         as="div"
-        className="fixed inset-0 z-100 overflow-y-auto"
+        className="fixed inset-0 z-100 overflow-y-auto overscroll-contain"
         onClose={closeModal}
       >
         {/* Backdrop overlay */}
@@ -28,7 +28,7 @@ export default function ModalMenu({ isOpen, closeModal, resolvedTheme, toggleThe
           enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-200"
+          leave="ease-out duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
@@ -36,15 +36,15 @@ export default function ModalMenu({ isOpen, closeModal, resolvedTheme, toggleThe
         </TransitionChild>
 
         {/* Container for centering */}
-        <div className="flex fixed inset-0 justify-center items-center p-4">
+        <div className="flex min-h-full justify-center items-center p-4 pt-[calc(var(--header-h)+16px)]">
           <TransitionChild
             as={Fragment}
             enter="ease-out duration-300"
-            enterFrom="opacity-0 scale-95"
+            enterFrom="opacity-0 scale-[0.98]"
             enterTo="opacity-100 scale-100"
-            leave="ease-in duration-200"
+            leave="ease-out duration-200"
             leaveFrom="opacity-100 scale-100"
-            leaveTo="opacity-0 scale-95"
+            leaveTo="opacity-0 scale-[0.98]"
           >
             <DialogPanel className="overflow-hidden relative w-full max-w-sm rounded-xl border border-stroke-default bg-surface-base p-4 text-center shadow-2xl transition-[background-color,border-color,box-shadow,transform,opacity] duration-300 ease-out transform">
               <FocusTrap active={isOpen}>
@@ -61,7 +61,7 @@ export default function ModalMenu({ isOpen, closeModal, resolvedTheme, toggleThe
                     type="button"
                     onClick={toggleTheme}
                     className="group relative inline-flex h-11 w-[88px] items-center rounded-full border border-stroke-default bg-surface-subtle p-1 text-brand shadow-sm transition-[background-color,color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:bg-surface-muted hover:text-brand-hover hover:shadow-md active:translate-y-0"
-                    aria-label={themeLabel}
+                    aria-label="Dark mode"
                     title={themeLabel}
                     aria-pressed={resolvedTheme === 'dark'}
                   >
@@ -114,7 +114,6 @@ export default function ModalMenu({ isOpen, closeModal, resolvedTheme, toggleThe
                           : 'text-fg-base hover:translate-x-1 hover:bg-surface-muted hover:text-brand'
                       }`
                     }
-                    aria-label={`Navigate to ${item.label}`}
                   >
                     {item.label}
                   </NavLink>

@@ -142,7 +142,7 @@ export function LoadingGrid({
       {Array.from({ length: count }).map((_, i) => (
         <LoadingCard key={i} />
       ))}
-      <span className="sr-only">Loading content...</span>
+      <span className="sr-only">Loading content…</span>
     </div>
   );
 }
@@ -194,7 +194,7 @@ export function LoadingText({ lines = 3, className }: LoadingTextProps) {
           )}
         />
       ))}
-      <span className="sr-only">Loading text...</span>
+      <span className="sr-only">Loading text…</span>
     </div>
   );
 }
@@ -269,7 +269,7 @@ export function LoadingTable({ rows = 5, columns = 4 }: LoadingTableProps) {
           </div>
         ))}
       </div>
-      <span className="sr-only">Loading table data...</span>
+      <span className="sr-only">Loading table data…</span>
     </div>
   );
 }
@@ -318,7 +318,7 @@ interface LoadingSpinnerProps {
 export function LoadingSpinner({
   size = 'md',
   className,
-  label = 'Loading...'
+  label = 'Loading…'
 }: LoadingSpinnerProps) {
   const sizes = {
     sm: 'w-8 h-8',

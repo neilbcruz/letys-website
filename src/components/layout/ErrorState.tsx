@@ -47,7 +47,6 @@ export default function ErrorState({
     <div
       className={`mx-auto max-w-2xl ${className}`.trim()}
       role="alert"
-      aria-live="polite"
     >
       <div
         className={`p-8 text-center rounded-lg border-2 ${styles.container}`}
@@ -94,7 +93,6 @@ export function InlineErrorState({
     <div
       className={`p-4 mb-6 rounded-lg border-2 ${styles[variant]} ${className}`.trim()}
       role="alert"
-      aria-live="polite"
     >
       <div className="flex gap-3 items-start">
         <Icon className="mt-0.5 shrink-0" size={20} aria-hidden="true" />

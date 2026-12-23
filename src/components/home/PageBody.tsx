@@ -58,7 +58,7 @@ export default function PageBody() {
               { icon: Users, title: 'Since 1976', desc: 'Three generations of baking the same authentic recipe our customers love', link: '/#about-lety-heading', cta: 'Read our story' },
               { icon: Store, title: '4 Branches', desc: 'Find our branches across Laguna', link: '/locations', cta: 'Find a branch' },
             ].map((item, idx) => (
-              <div key={idx} className="group p-6 text-center rounded-2xl border border-stroke-default hover:border-brand transition-all duration-300">
+              <div key={idx} className="group p-6 text-center rounded-2xl border border-stroke-default hover:border-brand transition-colors duration-300">
                 <div className="flex justify-center items-center mx-auto mb-4 w-16 h-16 rounded-full bg-brand-muted/20 group-hover:bg-brand-muted/40 transition-colors">
                   <item.icon size={32} className="text-brand" aria-hidden="true" />
                 </div>
@@ -88,7 +88,7 @@ export default function PageBody() {
                 <div className="absolute -left-[45px] top-0 w-6 h-6 rounded-full bg-brand-fill text-fg-on-brand flex items-center justify-center text-sm font-bold">1</div>
                 <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-accent-fg">1976</p>
                 <h3 className="mb-2 text-2xl font-bold text-brand">Humble Beginnings</h3>
-                <p className="text-lg text-fg-base max-w-[38rem]">Leticia "Lety" Ocampo Belarmino started with one oven and a simple goal: earn extra for her kids' schooling by baking what she loved. Her buko pie became a neighborhood favorite.</p>
+                <p className="text-lg text-fg-base max-w-[38rem]">Leticia “Lety” Ocampo Belarmino started with one oven and a simple goal: earn extra for her kids' schooling by baking what she loved. Her buko pie became a neighborhood favorite.</p>
               </div>
               <div className="relative">
                 <div className="absolute -left-[45px] top-0 w-6 h-6 rounded-full bg-brand-fill text-fg-on-brand flex items-center justify-center text-sm font-bold">2</div>
@@ -159,7 +159,7 @@ export default function PageBody() {
               { name: 'Baked Goods', img: IMAGES.CASSAVA, link: '/products#bakedgoods', desc: 'Cassava cake, broas, and more', alt: 'Cassava cake, broas, and other freshly baked goods' },
               { name: 'Pasalubong', img: IMAGES.PASALUBONG, link: '/products#pasalubong', desc: 'Perfect gift for your loved ones back home', alt: "Boxes of Lety's baked goods ready for gifting" },
             ].map((item, idx) => (
-              <div key={idx} className="overflow-hidden bg-surface-subtle rounded-2xl border border-stroke-default shadow-lg transition-all duration-300 hover:border-brand hover:shadow-xl group">
+              <div key={idx} className="overflow-hidden bg-surface-subtle rounded-2xl border border-stroke-default shadow-lg transition-[border-color,box-shadow] duration-300 hover:border-brand hover:shadow-xl group">
                 <div className="overflow-hidden">
                   <img
                     src={item.img.default}
@@ -168,7 +168,7 @@ export default function PageBody() {
                     alt={item.alt}
                     loading="lazy"
                     decoding="async"
-                    className="object-cover w-full h-56 group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover w-full h-56"
                   />
                 </div>
                 <div className="p-6 text-left">

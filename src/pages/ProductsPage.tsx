@@ -1,5 +1,6 @@
 // src/pages/ProductsPage.tsx - Store Inventory Page
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStoreItems } from '@/hooks/useStoreItems';
 import ProductCardWithStock from '@/components/products/ProductCardWithStock';
 import { SearchInput, SegmentedControl } from '@/components/ui';
@@ -12,6 +13,7 @@ import { ErrorState, EmptyState, InfoBanner } from '@/components/layout';
 import { getLocationIcon } from '@/lib/locationIcons';
 
 export default function ProductsPage() {
+  const navigate = useNavigate();
   const STORES = getInventoryLocations();
   const { trackProductClick, trackSearch } = useGoogleAnalytics();
 
@@ -89,14 +91,14 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-surface-subtle [scrollbar-gutter:stable]">
+    <div className="w-full min-h-dvh bg-surface-subtle [scrollbar-gutter:stable]">
       <SEOHead pageKey="products" />
       <ProductsSchema />
 
       {/* Header */}
       <HeroBanner
         variant="narrow"
-        title={<>Shop Our <span className="text-accent">Products</span></>}
+        title={<>Shop Our <span className="underline decoration-accent decoration-4 underline-offset-8">Products</span></>}
         icon={<Package size={32} aria-hidden="true" />}
       />
 
@@ -110,7 +112,7 @@ export default function ProductsPage() {
       </section>
 
       {/* Store Selection Tabs */}
-      <section className="sticky top-[84px] z-30 bg-surface-base border-b border-stroke-default shadow-md">
+      <section className="lg:sticky lg:top-[var(--header-h)] z-30 bg-surface-base border-b border-stroke-default shadow-md">
         <div className="container-width">
           <div className="flex flex-col gap-4 py-6">
             {/* Store Tabs */}
@@ -154,6 +156,7 @@ export default function ProductsPage() {
                     className="font-medium underline rounded text-brand hover:text-brand-muted"
                   >
                     Get Directions →
+                    <span className="sr-only"> (opens in new tab)</span>
                   </a>
                 </div>
               </InfoBanner>
@@ -178,7 +181,7 @@ export default function ProductsPage() {
                       ? 'ui-chip-selected'
                       : 'ui-chip'
                   }`}
-                  aria-label="All categories"
+                  aria-pressed={selectedCategory === ''}
                 >
                   All
                 </button>
@@ -203,7 +206,7 @@ export default function ProductsPage() {
               <div className="flex gap-4">
                 <div className="flex-1">
                   <SearchInput
-                    placeholder="Search products..."
+                    placeholder="Search products…"
                     onSearch={handleSearch}
                     size="lg"
                     clearable
@@ -228,7 +231,7 @@ export default function ProductsPage() {
       </section>
 
       {/* Content Section */}
-      <main id="main-content" tabIndex={-1}>
+      <div>
         <section className="section-padding">
           <div className="container-width">
             {/* Loading State with Skeleton Grid */}
@@ -236,11 +239,10 @@ export default function ProductsPage() {
               <div role="status" aria-live="polite" aria-busy="true">
                 <div className="mb-6">
                   <p className="text-lg text-center text-fg-muted">
-                    Loading inventory for {currentStore?.name}...
+                    Loading inventory for {currentStore?.name}…
                   </p>
                 </div>
                 <LoadingGrid count={8} />
-                <span className="sr-only">Loading products from {currentStore?.name}</span>
               </div>
             )}
 
@@ -248,7 +250,7 @@ export default function ProductsPage() {
             {error && !loading && (
               <ErrorState
                 title="Failed to Load Inventory"
-                message={error.message}
+                message="We couldn't reach the inventory service. Try again in a moment."
                 onRetry={refetch}
                 retryLabel="Try Again"
               />
@@ -303,14 +305,14 @@ export default function ProductsPage() {
                 }
                 secondaryAction={
                   !searchTerm && !selectedCategory
-                    ? { label: 'Check Other Stores', onClick: () => window.location.href = '/availability' }
+                    ? { label: 'Check Other Stores', onClick: () => navigate('/availability') }
                     : undefined
                 }
               />
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

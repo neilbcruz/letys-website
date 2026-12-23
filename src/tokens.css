@@ -429,7 +429,7 @@
 
     /* ─── Dark Strokes (OKLCH) ────────────────────────────── */
     --color-stroke-default: oklch(40% 0.018 90);
-    --color-stroke-emphasis: oklch(45% 0.018 90);
+    --color-stroke-emphasis: oklch(52% 0.018 90);
     --color-stroke-strong: oklch(42% 0.015 90);
 
     /* ─── Dark Brand (lighter for contrast, OKLCH) ───────────── */
@@ -438,13 +438,13 @@
     ); /* Text/identity green — light enough on dark surface */
     --color-brand-hover: oklch(78% 0.11 150);
     --color-brand-muted: oklch(55% 0.15 148);
-    --color-brand-fill: oklch(
-      46% 0.15 150
-    ); /* Fill — dark enough that white (on-brand) reads */
+    --color-brand-fill: oklch(50% 0.15 150); /* Fill — light enough for a 3:1 edge, dark enough that white (on-brand) reads */
     --color-brand-fill-hover: oklch(53% 0.14 150);
     --color-brand-surface: oklch(32% 0.05 150);
     --color-accent: oklch(78% 0.16 85);
     --color-accent-hover: oklch(84% 0.14 85);
+    /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
+    --focus-ring-color: var(--color-accent);
     /* Keep the original gold-tinted brand shadows in dark mode (light palette change only) */
     --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
     --shadow-brand-md:
@@ -452,8 +452,6 @@
     --shadow-brand-lg:
       0 10px 15px -3px rgb(199 150 11 / 0.2),
       0 4px 6px -4px rgb(199 150 11 / 0.15);
-    /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
-    --focus-ring-color: var(--color-accent);
     --color-accent-surface: oklch(30% 0.05 88);
     --color-accent-fg: oklch(80% 0.15 85);
     --color-hero-from: oklch(45% 0.14 155);
@@ -534,7 +532,7 @@
 
   /* ─── Dark Strokes (OKLCH) ────────────────────────────── */
   --color-stroke-default: oklch(40% 0.018 90);
-  --color-stroke-emphasis: oklch(45% 0.018 90);
+  --color-stroke-emphasis: oklch(52% 0.018 90);
   --color-stroke-strong: oklch(42% 0.015 90);
 
   /* ─── Dark Brand (lighter for contrast, OKLCH) ───────────── */
@@ -543,11 +541,13 @@
   ); /* Text/identity green — light enough on dark surface */
   --color-brand-hover: oklch(78% 0.11 150);
   --color-brand-muted: oklch(55% 0.15 148);
-  --color-brand-fill: oklch(
-    46% 0.15 150
-  ); /* Fill — dark enough that white (on-brand) reads */
+  --color-brand-fill: oklch(50% 0.15 150); /* Fill — light enough for a 3:1 edge, dark enough that white (on-brand) reads */
   --color-brand-fill-hover: oklch(53% 0.14 150);
   --color-brand-surface: oklch(32% 0.05 150);
+  --color-accent: oklch(78% 0.16 85);
+  --color-accent-hover: oklch(84% 0.14 85);
+  /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
+  --focus-ring-color: var(--color-accent);
   /* Keep the original gold-tinted brand shadows in dark mode (light palette change only) */
   --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
   --shadow-brand-md:
@@ -555,10 +555,6 @@
   --shadow-brand-lg:
     0 10px 15px -3px rgb(199 150 11 / 0.2),
     0 4px 6px -4px rgb(199 150 11 / 0.15);
-  --color-accent: oklch(78% 0.16 85);
-  --color-accent-hover: oklch(84% 0.14 85);
-  /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
-  --focus-ring-color: var(--color-accent);
   --color-accent-surface: oklch(30% 0.05 88);
   --color-accent-fg: oklch(80% 0.15 85);
   --color-hero-from: oklch(45% 0.14 155);

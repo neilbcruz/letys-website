@@ -86,7 +86,7 @@ interface SearchInputProps
 const SearchInput = ({
   onSearch,
   className,
-  placeholder = 'Search...',
+  placeholder = 'Search…',
   icon = <SearchIcon className='w-5 h-5 text-fg-base' aria-hidden="true" />,
   size = 'md',
   clearable = true,
@@ -136,8 +136,8 @@ const SearchInput = ({
           type='text'
           className={cn(
             'w-full rounded-lg border border-stroke-emphasis focus:border-brand',
-            'bg-surface-base text-fg-default placeholder:text-fg-placeholder',
-            'transition-all duration-200 ease-in-out',
+            'bg-surface-base text-fg-default placeholder:text-fg-subtle',
+            'transition-[border-color,box-shadow] duration-200 ease-out',
             sizes[size],
             'pl-10',
             clearable && value ? 'pr-10' : 'pr-4'

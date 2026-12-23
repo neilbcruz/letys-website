@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
       // Default error UI
       return (
-        <div className="flex justify-center items-center px-4 min-h-screen bg-surface-subtle">
+        <div className="flex justify-center items-center px-4 min-h-dvh bg-surface-subtle">
           <div className="w-full max-w-2xl">
             <div className="p-8 text-center bg-surface-base rounded-2xl shadow-xl">
               {/* Icon */}
@@ -65,12 +65,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
               {/* Title */}
               <h1 className="mb-4 text-3xl font-bold text-fg-default">
-                Oops! Something went wrong
+                We couldn't load this page
               </h1>
 
               {/* Description */}
               <p className="mb-6 text-lg text-fg-muted">
-                We're sorry for the inconvenience. An unexpected error occurred.
+                An unexpected error occurred. Reload the page to try again.
               </p>
 
               {/* Error details (only in development) */}

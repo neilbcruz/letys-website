@@ -67,8 +67,7 @@ const Button = ({
       'text-fg-on-brand',
       'hover:bg-brand-fill-hover',
       'hover:text-fg-on-brand',
-      'active:scale-95',
-    ].join(' '),
+      ].join(' '),
 
     secondary: [
       'border-2',
@@ -77,8 +76,7 @@ const Button = ({
       'text-brand',
       'hover:bg-brand-surface',
       'hover:text-brand',
-      'active:scale-95',
-    ].join(' '),
+      ].join(' '),
 
     outline: [
       'bg-transparent',
@@ -86,21 +84,18 @@ const Button = ({
       'border-brand',
       'text-brand',
       'hover:bg-brand-surface',
-      'active:scale-95',
-    ].join(' '),
+      ].join(' '),
 
     ghost: [
       'bg-transparent',
       'text-brand',
       'hover:bg-brand-surface',
-      'active:scale-95',
-    ].join(' '),
+      ].join(' '),
 
     link: [
       'bg-transparent',
       'text-brand',
       'hover:underline',
-      'active:scale-95',
       'underline-offset-4',
       'decoration-2',
       'p-0',

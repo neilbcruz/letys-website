@@ -47,7 +47,7 @@
 
   p {
     font-size: 1rem;
-    line-height: 1.625rem;
+    line-height: 1.625;
     font-weight: 400;
   }
 
@@ -213,13 +213,6 @@
       box-shadow: var(--shadow-xl);
     }
 
-    .card-elevated img {
-      transition: transform var(--duration-slower) var(--ease-smooth);
-    }
-
-    .card-elevated:hover img {
-      transform: scale(1.035);
-    }
   }
 
   .card-elevated:active {
@@ -237,10 +230,13 @@
       transform var(--duration-normal) var(--ease-smooth);
   }
 
-  .footer-icon:hover {
-    color: var(--color-accent);
-    transform: translateY(-2px);
+  @media (hover: hover) {
+    .footer-icon:hover {
+      color: var(--color-accent);
+      transform: translateY(-2px);
+    }
   }
+
 
   .ui-chip {
     @apply rounded-full border border-stroke-default bg-surface-subtle text-fg-base transition-[background-color,border-color,color,box-shadow,transform] duration-200 hover:bg-surface-muted;
@@ -275,10 +271,6 @@
     @apply border-transparent bg-accent text-on-accent;
   }
 
-  .product-badge-error {
-    @apply border-status-error-bg-solid bg-status-error-bg-solid text-fg-on-brand;
-  }
-
   .stock-badge {
     @apply border;
   }
@@ -306,8 +298,10 @@
       color: oklch(76% 0.012 105);
     }
 
-    :root:not([data-theme='light']) .site-footer .footer-icon:hover {
-      color: oklch(84% 0.05 125);
+    @media (hover: hover) {
+      :root:not([data-theme='light']) .site-footer .footer-icon:hover {
+        color: oklch(84% 0.05 125);
+      }
     }
 
     :root:not([data-theme='light']) .ui-chip-selected,
@@ -321,10 +315,6 @@
 
     :root:not([data-theme='light']) .product-badge-accent {
       color: var(--color-accent);
-    }
-
-    :root:not([data-theme='light']) .product-badge-error {
-      color: var(--color-status-error-fg);
     }
 
     :root:not([data-theme='light']) .stock-badge[data-status] {
@@ -344,8 +334,10 @@
     color: oklch(76% 0.012 105);
   }
 
-  :root[data-theme='dark'] .site-footer .footer-icon:hover {
-    color: oklch(84% 0.05 125);
+  @media (hover: hover) {
+    :root[data-theme='dark'] .site-footer .footer-icon:hover {
+      color: oklch(84% 0.05 125);
+    }
   }
 
   :root[data-theme='dark'] .ui-chip-selected,
@@ -359,10 +351,6 @@
 
   :root[data-theme='dark'] .product-badge-accent {
     color: var(--color-accent);
-  }
-
-  :root[data-theme='dark'] .product-badge-error {
-    color: var(--color-status-error-fg);
   }
 
   :root[data-theme='dark'] .stock-badge[data-status] {
@@ -414,14 +402,6 @@
   a,
   [role="button"] {
     transition-timing-function: var(--ease-smooth);
-  }
-
-  /* Exception: skip link shouldn't scale */
-  .skip-to-main {
-    transform: none;
-  }
-  .skip-to-main:active {
-    transform: translateX(-50%);
   }
 
   /* Ensure sufficient contrast for links */

@@ -1,6 +1,6 @@
 // src/App.tsx - UPDATED WITH ERROR BOUNDARY AND LAZY LOADING
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import PageHeader from './components/layout/PageHeader';
 import PageFooter from './components/layout/PageFooter';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -19,7 +19,7 @@ const FaqPage = lazy(() => import('./pages/FaqPage'));
 function App() {
   return (
     <ErrorBoundary>
-      <div className="flex flex-col min-h-screen bg-surface-base">
+      <div className="flex flex-col min-h-dvh bg-surface-base">
         <Router>
           <ScrollToTop />
           <GoogleAnalytics />
@@ -28,11 +28,11 @@ function App() {
           <SkipLinks />
           <PageHeader />
 
-          <main id="main-content" className="grow">
+          <main id="main-content" className="grow" tabIndex={-1}>
             <Suspense
               fallback={
-                <div className="flex justify-center items-center min-h-screen">
-                  <LoadingSpinner label="Loading page..." />
+                <div className="flex justify-center items-center min-h-[60vh]">
+                  <LoadingSpinner label="Loading page…" />
                 </div>
               }
             >
@@ -42,6 +42,7 @@ function App() {
                 <Route path='/availability' element={<ProductsAvailabilityPage />} />
                 <Route path='/locations' element={<LocationsPage />} />
                 <Route path='/faq' element={<FaqPage />} />
+                <Route path='*' element={<Navigate to='/' replace />} />
               </Routes>
             </Suspense>
           </main>

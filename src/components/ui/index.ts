@@ -6,7 +6,6 @@ export { ScrollArea } from './ScrollArea';
 export { default as ScrollToTop } from './ScrollToTop';
 export { default as StockBadge } from './StockBadge';
 export { default as SearchInput } from './SearchInput';
-export { default as SelectPicker } from './SelectPicker';
 export { default as SegmentedControl } from './SegmentedControl';
 export { default as LocationsMap } from './LocationsMap';
 
