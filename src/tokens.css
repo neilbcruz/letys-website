@@ -23,14 +23,14 @@
  * ======================================================================== */
 :root {
   /* ─── Brand/Accent (OKLCH) ────────────────────────────────── */
-  --color-brand: oklch(35% 0.14 155); /* Brand green for TEXT/border/icon on surfaces */
-  --color-brand-hover: oklch(42% 0.14 150); /* Lighter green */
+  --color-brand: #014723; /* Brand green for TEXT/border/icon on surfaces */
+  --color-brand-hover: #1C5B35; /* Lighter green */
   --color-brand-muted: oklch(52% 0.15 148); /* Olive green */
-  --color-brand-fill: oklch(35% 0.14 155); /* Brand green as a FILL (button/tile bg) — pair with on-brand */
-  --color-brand-fill-hover: oklch(42% 0.14 150); /* Fill hover */
+  --color-brand-fill: #014723; /* Brand green as a FILL (button/tile bg) — pair with on-brand */
+  --color-brand-fill-hover: #1C5B35; /* Fill hover */
   --color-brand-surface: oklch(94% 0.04 145); /* Sage green tint (closing-specific) */
-  --color-accent: oklch(72% 0.18 85); /* Gold — use as FILL only; pair with on-accent (dark text) */
-  --color-accent-hover: oklch(78% 0.16 85);
+  --color-accent: #F9C301; /* Gold — use as FILL only; pair with on-accent (dark text) */
+  --color-accent-hover: #E9B100;
   --color-accent-fg: oklch(52% 0.15 85); /* Accessible gold TEXT on surfaces (5.29:1 on surface-base) */
   --color-on-accent: oklch(20% 0.008 90); /* Dark text on gold fills — white on gold fails (2.36:1) */
 
@@ -181,12 +181,12 @@
     0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-  --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
+  --shadow-brand-sm: 0 1px 2px 0 rgb(249 195 1 / 0.1);
   --shadow-brand-md:
-    0 4px 6px -1px rgb(199 150 11 / 0.15), 0 2px 4px -2px rgb(199 150 11 / 0.1);
+    0 4px 6px -1px rgb(249 195 1 / 0.15), 0 2px 4px -2px rgb(249 195 1 / 0.1);
   --shadow-brand-lg:
-    0 10px 15px -3px rgb(199 150 11 / 0.2),
-    0 4px 6px -4px rgb(199 150 11 / 0.15);
+    0 10px 15px -3px rgb(249 195 1 / 0.2),
+    0 4px 6px -4px rgb(249 195 1 / 0.15);
 
   /* ─── Motion ─────────────────────────────────────────────── */
   --duration-instant: 50ms;
@@ -243,7 +243,7 @@
   --gradient-gold: linear-gradient(
     135deg,
     var(--color-accent) 0%,
-    oklch(78% 0.16 85) 100%
+    var(--color-accent-hover) 100%
   );
   --gradient-overlay: linear-gradient(
     to bottom,
@@ -252,7 +252,7 @@
   );
 
   /* ─── Hero Gradient Tokens ──────────────────────────────── */
-  --color-hero-from: oklch(35% 0.14 155);
+  --color-hero-from: #014723;
   --color-hero-to: oklch(52% 0.15 148);
 }
 
@@ -263,19 +263,19 @@
  * ======================================================================== */
 @theme {
   /* ─── Brand Colors ───────────────────────────────────────── */
-  --color-brand: oklch(35% 0.14 155);
-  --color-brand-hover: oklch(42% 0.14 150);
+  --color-brand: #014723;
+  --color-brand-hover: #1C5B35;
   --color-brand-muted: oklch(52% 0.15 148);
-  --color-brand-fill: oklch(35% 0.14 155);
-  --color-brand-fill-hover: oklch(42% 0.14 150);
+  --color-brand-fill: #014723;
+  --color-brand-fill-hover: #1C5B35;
   --color-brand-surface: oklch(94% 0.04 145);
-  --color-accent: oklch(72% 0.18 85);
-  --color-accent-hover: oklch(78% 0.16 85);
+  --color-accent: #F9C301;
+  --color-accent-hover: #E9B100;
   --color-accent-surface: oklch(96% 0.05 88);
   --color-accent-fg: oklch(52% 0.15 85);
   --color-on-accent: oklch(20% 0.008 90);
   /* ─── Hero Gradient (overridden in dark mode) ────────────── */
-  --color-hero-from: oklch(35% 0.14 155);
+  --color-hero-from: #014723;
   --color-hero-to: oklch(52% 0.15 148);
 
   /* ─── Base ───────────────────────────────────────────────── */
@@ -383,12 +383,12 @@
     0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
-  --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
+  --shadow-brand-sm: 0 1px 2px 0 rgb(249 195 1 / 0.1);
   --shadow-brand-md:
-    0 4px 6px -1px rgb(199 150 11 / 0.15), 0 2px 4px -2px rgb(199 150 11 / 0.1);
+    0 4px 6px -1px rgb(249 195 1 / 0.15), 0 2px 4px -2px rgb(249 195 1 / 0.1);
   --shadow-brand-lg:
-    0 10px 15px -3px rgb(199 150 11 / 0.2),
-    0 4px 6px -4px rgb(199 150 11 / 0.15);
+    0 10px 15px -3px rgb(249 195 1 / 0.2),
+    0 4px 6px -4px rgb(249 195 1 / 0.15);
 }
 
 /* ========================================================================
@@ -447,6 +447,13 @@
     --color-accent-hover: oklch(84% 0.14 85);
     /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
     --focus-ring-color: var(--color-accent);
+    /* Keep the original gold-tinted brand shadows in dark mode (light palette change only) */
+    --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
+    --shadow-brand-md:
+      0 4px 6px -1px rgb(199 150 11 / 0.15), 0 2px 4px -2px rgb(199 150 11 / 0.1);
+    --shadow-brand-lg:
+      0 10px 15px -3px rgb(199 150 11 / 0.2),
+      0 4px 6px -4px rgb(199 150 11 / 0.15);
     --color-accent-surface: oklch(30% 0.05 88);
     --color-accent-fg: oklch(80% 0.15 85);
     --color-hero-from: oklch(45% 0.14 155);
@@ -545,6 +552,13 @@
   --color-accent-hover: oklch(84% 0.14 85);
   /* Dark surfaces need the brighter theme accent for ≥3:1 focus rings */
   --focus-ring-color: var(--color-accent);
+  /* Keep the original gold-tinted brand shadows in dark mode (light palette change only) */
+  --shadow-brand-sm: 0 1px 2px 0 rgb(199 150 11 / 0.1);
+  --shadow-brand-md:
+    0 4px 6px -1px rgb(199 150 11 / 0.15), 0 2px 4px -2px rgb(199 150 11 / 0.1);
+  --shadow-brand-lg:
+    0 10px 15px -3px rgb(199 150 11 / 0.2),
+    0 4px 6px -4px rgb(199 150 11 / 0.15);
   --color-accent-surface: oklch(30% 0.05 88);
   --color-accent-fg: oklch(80% 0.15 85);
   --color-hero-from: oklch(45% 0.14 155);
