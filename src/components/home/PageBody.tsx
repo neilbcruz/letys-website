@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import { Clock3, Coffee, MapPin, Store, Users, ArrowRight } from 'lucide-react';
 import CallToAction from '@/components/layout/CallToAction';
-import { IMAGES } from '@/lib/images';
+import { IMAGES, getResponsiveImage } from '@/lib/images';
 import { Button } from '@/components/ui';
 
 export default function PageBody() {
@@ -155,7 +155,7 @@ export default function PageBody() {
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              { name: 'Buko Pie', img: IMAGES.BUKO_PIE, link: '/products#specialty', desc: 'Baked by three generations', alt: "Whole Lety's buko pie with golden-brown crust" },
+              { name: 'Buko Pie', img: getResponsiveImage('buko_pie-1'), link: '/products#specialty', desc: 'Baked by three generations', alt: "Whole Lety's buko pie with golden-brown crust" },
               { name: 'Baked Goods', img: IMAGES.CASSAVA, link: '/products#bakedgoods', desc: 'Cassava cake, broas, and more', alt: 'Cassava cake, broas, and other freshly baked goods' },
               { name: 'Pasalubong', img: IMAGES.PASALUBONG, link: '/products#pasalubong', desc: 'Perfect gift for your loved ones back home', alt: "Boxes of Lety's baked goods ready for gifting" },
             ].map((item, idx) => (
