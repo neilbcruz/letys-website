@@ -123,7 +123,7 @@ export function ContactCTA({ className = '' }: { className?: string }) {
       title="Still have questions?"
       description="Send us a message and we'll get back to you."
       buttons={[
-        { label: 'Email Us', href: 'mailto:hello@letysbukopie.com', variant: 'primary' },
+        { label: 'Message us on Messenger', href: 'https://m.me/letysbukopie/', variant: 'primary' },
         { label: 'Visit Our Stores', href: '/locations', variant: 'secondary' },
       ]}
       className={className}
@@ -135,9 +135,9 @@ export function InventoryCTA({ className = '' }: { className?: string }) {
   return (
     <CallToAction
       title="Can't decide which store to visit?"
-      description="Compare inventory across all our locations to find exactly what you're looking for"
+      description="Check reported stock at Main Store, Shell Branch, and Pansol Branch before you visit."
       buttons={[
-        { label: 'Compare All Stores', href: '/availability', variant: 'primary' },
+        { label: 'Compare stock', href: '/availability', variant: 'primary' },
         { label: 'Browse Inventory', href: '/products', variant: 'secondary' },
       ]}
       className={className}

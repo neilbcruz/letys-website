@@ -239,6 +239,12 @@ function parseTimeToMinutes(time: string): number {
 /** Day keys indexed by Date.getDay() (Sunday-first) */
 const DAY_KEYS: (keyof Location['hours'])[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
+/** Philippine business hours use UTC+8 year-round, independent of the visitor's clock. */
+export function getBranchClock(now = new Date()) {
+  const local = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+  return { day: local.getUTCDay(), minutes: local.getUTCHours() * 60 + local.getUTCMinutes() };
+}
+
 /**
  * Check if store is currently open
  */
@@ -259,14 +265,12 @@ export interface StoreStatus {
  * Get a store's current status with a label showing when it next opens or closes
  */
 export function getStoreStatus(location: Location): StoreStatus {
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
-  const [openStr, closeStr] = location.hours[DAY_KEYS[now.getDay()]];
+  const { day, minutes: nowMinutes } = getBranchClock();
+  const [openStr, closeStr] = location.hours[DAY_KEYS[day]];
   const openMinutes = parseTimeToMinutes(openStr);
   const closeMinutes = parseTimeToMinutes(closeStr);
 
-  if (nowMinutes >= openMinutes && nowMinutes <= closeMinutes) {
+  if (nowMinutes >= openMinutes && nowMinutes < closeMinutes) {
     return { isOpen: true, label: `Open Now · Closes ${formatTime(closeStr)}` };
   }
 
@@ -275,7 +279,7 @@ export function getStoreStatus(location: Location): StoreStatus {
   }
 
   // Past closing time — the next opening is tomorrow's
-  const [nextOpenStr] = location.hours[DAY_KEYS[(now.getDay() + 1) % 7]];
+  const [nextOpenStr] = location.hours[DAY_KEYS[(day + 1) % 7]];
   return { isOpen: false, label: `Closed · Opens ${formatTime(nextOpenStr)} tomorrow` };
 }
 

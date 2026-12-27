@@ -1,7 +1,7 @@
 import HeroBanner from '@/components/ui/HeroBanner';
 import PageBody from '@/components/home/PageBody';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { SEOHead, LocalBusinessSchema, ProductsSchema, FAQSchema } from '@/components/seo';
+import { SEOHead, LocalBusinessSchema, ProductsSchema } from '@/components/seo';
 
 export default function HomePage() {
   return (
@@ -9,7 +9,6 @@ export default function HomePage() {
       <SEOHead pageKey="home" />
       <LocalBusinessSchema />
       <ProductsSchema />
-      <FAQSchema />
       <div className="w-full">
         <HeroBanner variant="full" />
         <PageBody />

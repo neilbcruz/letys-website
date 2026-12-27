@@ -1,6 +1,7 @@
 // src/components/products/ProductCardWithStock.tsx
 import { useEffect } from 'react';
-import { formatPrice, getDiscountPercentage, type StoreItem } from '@/services/inventory';
+import { Link } from 'react-router-dom';
+import { formatPrice, getDiscountPercentage, getStockStatus, type StoreItem } from '@/services/inventory';
 import StockBadge from '@/components/ui/StockBadge';
 import { getInventoryImageFromName } from '@/data/products';
 import { useGoogleAnalytics } from '@/components/seo';
@@ -33,7 +34,7 @@ export default function ProductCardWithStock({ item }: ProductCardWithStockProps
   return (
     <article className="flex overflow-hidden flex-col h-full card-elevated group hover:border-brand-muted">
       {/* IMAGE CONTAINER */}
-      <div className="overflow-hidden relative bg-surface-subtle aspect-square">
+      <div className="overflow-hidden relative bg-surface-subtle aspect-[2/1] sm:aspect-square">
         {imageData?.default ? (
           <img
             src={imageData.default}
@@ -71,7 +72,7 @@ export default function ProductCardWithStock({ item }: ProductCardWithStockProps
       </div>
 
       {/* CONTENT */}
-      <div className="flex flex-col flex-1 p-6">
+      <div className="flex flex-col flex-1 p-3 sm:p-6">
         <p className="mb-1 text-xs font-bold tracking-wider text-fg-subtle uppercase">
           {item.category}
         </p>
@@ -101,6 +102,15 @@ export default function ProductCardWithStock({ item }: ProductCardWithStockProps
 
         {/* Full Stock Badge at Bottom */}
         <StockBadge stockDetails={item.stockDetails} className="w-full" />
+        {getStockStatus(item.stockDetails).status === 'out-of-stock' && (
+          <Link
+            to={`/availability?product=${encodeURIComponent(item.name)}`}
+            className="mt-1 inline-flex min-h-10 self-start items-center rounded text-sm font-medium text-brand underline hover:text-brand-muted"
+            aria-label={`Check other branches for ${item.name}`}
+          >
+            Check other branches
+          </Link>
+        )}
       </div>
     </article>
   );

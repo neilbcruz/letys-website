@@ -7,7 +7,6 @@ export { default as ScrollToTop } from './ScrollToTop';
 export { default as StockBadge } from './StockBadge';
 export { default as SearchInput } from './SearchInput';
 export { default as SegmentedControl } from './SegmentedControl';
-export { default as LocationsMap } from './LocationsMap';
 
 // Export loading state components
 export * from './LoadingStates';

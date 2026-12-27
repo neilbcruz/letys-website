@@ -1,40 +1,32 @@
-// src/hooks/useStoreItems.ts
-import { useQuery } from '@tanstack/react-query';
-import { getStoreItems, type StoreItem, type QueryParams } from '@/services/inventory';
-import { isCustomerVisibleItem } from '@/data/products';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchInventorySnapshot, getStoreItems, type GetStoreItemsResult, type QueryParams } from '@/services/inventory';
 import { queryKeys } from './query-keys';
 
-export interface UseStoreItemsResult {
-  items: StoreItem[];
-  /** Live open/closed state from the availability feed; null when unknown. */
-  storeOpen: boolean | null;
+export function useInventorySnapshot() {
+  const queryClient = useQueryClient();
+  const { data, dataUpdatedAt, error, isFetching, isPaused, isStale } = useQuery({
+    queryKey: queryKeys.inventorySnapshot,
+    queryFn: fetchInventorySnapshot,
+  });
+
+  return {
+    data, dataUpdatedAt, error, isFetching, isPaused, isStale,
+    refresh: () => queryClient.invalidateQueries({ queryKey: queryKeys.inventorySnapshot }, { cancelRefetch: false }),
+  };
+}
+
+export interface UseStoreItemsResult extends GetStoreItemsResult {
   loading: boolean;
   error: Error | null;
   refetch: () => void;
 }
 
 export function useStoreItems(params: QueryParams): UseStoreItemsResult {
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: queryKeys.storeItems(params.storeName, {
-      category: params.category,
-      itemName: params.itemName,
-      pageNumber: params.pageNumber,
-      pageSize: params.pageSize,
-    }),
-    queryFn: async () => {
-      const { items, storeOpen } = await getStoreItems(params);
-      return {
-        items: items.filter(item => isCustomerVisibleItem(params.storeName, item)),
-        storeOpen,
-      };
-    },
-  });
-
+  const { data, isFetching, isPaused, error, refresh } = useInventorySnapshot();
   return {
-    items: data?.items ?? [],
-    storeOpen: data?.storeOpen ?? null,
-    loading: isLoading,
-    error: error,
-    refetch: () => refetch(),
+    ...getStoreItems(isFetching || isPaused || error ? undefined : data, params),
+    loading: isFetching || isPaused,
+    error,
+    refetch: refresh,
   };
 }

@@ -1,309 +1,197 @@
-// src/pages/LocationsPage.tsx - Store Locations Page
-import { useState } from 'react';
-import { useStoreItems } from '@/hooks/useStoreItems';
-import {
-  LOCATIONS,
-  isStoreOpen,
-  formatHours,
-  type Location
-} from '@/data/locations';
-import { IMAGE_MAP, type ImageSet } from '@/lib/images';
-import LocationsMap from '@/components/ui/LocationsMap';
-import StockBadge from '@/components/ui/StockBadge';
-import { MapPin, Clock, ExternalLink, Info, ChevronDown } from 'lucide-react';
+import { lazy, Suspense, useRef, useState } from 'react';
+import { Clock, ExternalLink, Info, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import HeroBanner from '@/components/ui/HeroBanner';
-import { SEOHead, LocationSchema, useGoogleAnalytics } from '@/components/seo';
-import { PageSection, PageSectionContent, PageSectionGrid, InventoryCTA } from '@/components/layout';
+import { useStoreItems } from '@/hooks/useStoreItems';
+import { LOCATIONS, isStoreOpen, formatHours, getBranchClock, type Location } from '@/data/locations';
+import { IMAGE_MAP } from '@/lib/images';
 import { getLocationIcon } from '@/lib/locationIcons';
+import StockBadge from '@/components/ui/StockBadge';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { SEOHead, LocationSchema, useGoogleAnalytics } from '@/components/seo';
+import { PageSection, PageSectionContent, InventoryCTA } from '@/components/layout';
 
+const LocationsMap = lazy(() => import('@/components/ui/LocationsMap'));
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_KEYS: (keyof Location['hours'])[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-function LocationInventoryPreview({ location }: { location: Location }) {
-  // Filter to only show "Main Products" category
-  const { items, loading } = useStoreItems({
-    storeName: location.storeId,
+function LocationInventoryPreview({ storeId }: { storeId: Location['storeId'] }) {
+  const { items, loading, error, storeReported } = useStoreItems({
+    storeName: storeId,
     pageNumber: 1,
     pageSize: 5,
     category: 'Main Products',
   });
 
-  if (!location.hasInventoryAPI) {
-    return (
-      <div className="p-4 mt-4 bg-surface-subtle rounded-lg border border-stroke-default">
-        <p className="flex gap-2 items-center text-sm text-fg-muted">
-          <Info size={16} />
-          Inventory information not available for this location
-        </p>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="p-4 mt-4 bg-surface-subtle rounded-lg border border-stroke-default" role="status" aria-live="polite" aria-busy="true">
-        <p className="text-sm text-fg-muted">Loading inventory…</p>
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
-    return (
-      <div className="p-4 mt-4 bg-surface-subtle rounded-lg border border-stroke-default">
-        <p className="text-sm text-fg-muted">No main products available</p>
-      </div>
-    );
-  }
+  if (loading) return <p role="status">Loading inventory…</p>;
+  if (error) return <p role="status">Could not load inventory. Try again later.</p>;
+  if (!storeReported) return <p>Live inventory is not reported for this branch.</p>;
+  if (!items.length) return <p>No main products are listed for this branch.</p>;
 
   return (
-    <div className="mt-4 space-y-3">
-      {/* Top Items Preview */}
-      <div className="p-4 bg-surface-base rounded-lg border border-stroke-default">
-        <h5 className="mb-2 text-sm font-bold text-fg-strong">Available Main Products</h5>
-        <div className="space-y-2">
-          {items.slice(0, 5).map(item => (
-            <div key={item.itemId} className="flex justify-between items-center text-sm">
-              <span className="flex-1 font-medium text-fg-base">
-                {item.name}
-              </span>
-              <StockBadge
-                stockDetails={item.stockDetails}
-                className="text-xs min-w-[100px]"
-                showQuantity={false}
-              />
-            </div>
-          ))}
-        </div>
-        <Link
-          to="/availability"
-          onClick={(e) => e.stopPropagation()}
-          className="block mt-3 text-sm font-medium text-center text-brand hover:text-brand-muted"
-        >
-          See all products at this location
-        </Link>
-      </div>
+    <ul className="space-y-2">
+      {items.slice(0, 5).map(item => (
+        <li key={item.name} className="flex items-center justify-between gap-2">
+          <span className="font-medium text-fg-base">{item.name}</span>
+          <StockBadge stockDetails={item.stockDetails} className="shrink-0" showQuantity={false} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      {/* Special Notes */}
-      {location.specialNotes && location.specialNotes.length > 0 && (
-        <div className="p-3 bg-status-warning-bg rounded-lg border border-status-warning-border">
-          <div className="flex gap-2 items-start">
-            <Info size={16} className="text-status-warning-fg shrink-0 mt-0.5" />
-            <div className="text-sm text-status-warning-fg-strong">
-              {location.specialNotes.map((note, idx) => (
-                <p key={idx}>{note}</p>
-              ))}
-            </div>
-          </div>
-        </div>
+function BranchInventory({ location }: { location: Location }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="mt-3 space-y-2 border-t border-stroke-default pt-2 text-sm text-fg-muted">
+      {location.hasInventoryAPI ? (
+        <details onToggle={event => setOpen(event.currentTarget.open)}>
+          <summary className="min-h-10 cursor-pointer py-2 font-semibold text-brand">Main products</summary>
+          {open && <LocationInventoryPreview storeId={location.storeId} />}
+          <Link
+            to={`/products?branch=${encodeURIComponent(location.storeId)}`}
+            className="inline-flex min-h-10 items-center font-semibold text-brand underline underline-offset-4"
+          >
+            See all products
+          </Link>
+        </details>
+      ) : (
+        <p>Live inventory is not available for this branch.</p>
       )}
+      {location.specialNotes?.map(note => (
+        <p key={note} className="flex items-start gap-2 rounded-lg bg-status-warning-bg p-2 text-status-warning-fg-strong">
+          <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          {note}
+        </p>
+      ))}
     </div>
   );
 }
 
 export default function LocationsPage() {
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [mapVisible, setMapVisible] = useState(false);
   const [activeLocation, setActiveLocation] = useState<string | null>(null);
+  const mapHeading = useRef<HTMLHeadingElement>(null);
   const { trackLocationClick, trackLocationDirections } = useGoogleAnalytics();
-
-  // Track location card click
-  const handleLocationClick = (location: Location) => {
-    trackLocationClick(location.name, location.id);
-  };
-
-  // Track directions click
-  const handleDirectionsClick = (location: Location, e: React.MouseEvent) => {
-    e.stopPropagation();
-    trackLocationDirections(location.name);
-    window.open(location.mapLink, '_blank', 'noopener,noreferrer');
-  };
+  const { day } = getBranchClock();
 
   return (
     <div className="w-full min-h-dvh bg-surface-subtle">
       <SEOHead pageKey="locations" />
-      {LOCATIONS.map(loc => (
-        <LocationSchema key={loc.id} locationId={loc.id} />
-      ))}
+      {LOCATIONS.map(loc => <LocationSchema key={loc.id} locationId={loc.id} />)}
 
-      {/* Header */}
-      <HeroBanner
-        variant="narrow"
-        title={<>Visit <span className="underline decoration-accent decoration-4 underline-offset-8">Our Stores</span> in Los Baños</>}
-        icon={<MapPin size={32} aria-hidden="true" />}
-      />
-
-      {/* Subheading */}
-      <section className="bg-surface-base border-b border-stroke-default">
-        <div className="container-width px-4 py-6 sm:px-8 text-center">
-          <p className="text-lg text-fg-muted">
-            5 locations, same homemade taste
-          </p>
-        </div>
-      </section>
-
-      {/* Map Section */}
-      <PageSection variant="white" role="region" ariaLabel="Interactive map of store locations">
+      <PageSection variant="gradient-alt" className="pt-[calc(var(--header-h)+1.25rem)] sm:pt-[calc(var(--header-h)+2rem)]">
         <PageSectionContent>
-          <h2 className="mb-8 text-center heading-secondary">Find Us on the Map</h2>
-          <div className="overflow-hidden rounded-2xl shadow-xl">
-            <LocationsMap
-              locations={LOCATIONS}
-              activeLocation={activeLocation}
-              setActiveLocation={setActiveLocation}
-            />
+          <h1 className="heading-secondary">Visit our stores</h1>
+          <p className="mt-2 mb-5 text-fg-muted">Find hours and directions for all {LOCATIONS.length} branches.</p>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+            {LOCATIONS.map(loc => {
+              const isOpen = isStoreOpen(loc);
+              const image = IMAGE_MAP[loc.image];
+              const LocationIcon = getLocationIcon(loc.icon);
+
+              return (
+                <article key={loc.id} className="overflow-hidden rounded-2xl border border-stroke-default bg-surface-base">
+                  {image && (
+                    <img
+                      src={image.default}
+                      srcSet={image.srcSet}
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 0px"
+                      alt=""
+                      className="hidden h-36 w-full object-cover sm:block"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <div className="p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="flex items-center gap-2 text-lg font-bold text-brand">
+                        <LocationIcon size={20} aria-hidden="true" />
+                        {loc.name}
+                      </h2>
+                      <span className={`status-chip ${isOpen ? 'border-status-success-border bg-status-success-bg text-status-success-fg' : 'border-stroke-default bg-surface-muted text-fg-muted'}`}>
+                        {isOpen ? 'Open now' : 'Closed'}
+                      </span>
+                    </div>
+                    <address className="mt-2 text-sm not-italic text-fg-base">
+                      {loc.address.map(line => <span key={line} className="block">{line}</span>)}
+                    </address>
+                    <details className="mt-1 text-sm text-fg-base">
+                      <summary className="min-h-10 cursor-pointer py-2 font-semibold text-fg-default">
+                        <Clock size={16} className="mx-1 inline align-text-bottom text-brand" aria-hidden="true" />
+                        Today ({DAYS[day]}): {formatHours(loc.hours, DAY_KEYS[day])}
+                      </summary>
+                      <dl className="mb-2 space-y-1 text-fg-muted">
+                        {DAY_KEYS.map((key, i) => (
+                          <div key={key} className="flex justify-between gap-2">
+                            <dt>{DAYS[i]}</dt><dd>{formatHours(loc.hours, key)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                    <div className="flex flex-wrap items-center gap-x-3 text-sm font-semibold text-brand">
+                      <a
+                        href={loc.mapLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Get directions to ${loc.name} (opens in a new tab)`}
+                        onClick={() => trackLocationDirections(loc.name)}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-stroke-default px-2 hover:bg-brand-surface"
+                      >
+                        Get directions <ExternalLink size={14} aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        aria-label={`Show ${loc.name} on map`}
+                        onClick={() => {
+                          trackLocationClick(loc.name, loc.id);
+                          setActiveLocation(loc.id);
+                          setMapVisible(true);
+                          mapHeading.current?.focus();
+                        }}
+                        className="min-h-11 cursor-pointer underline underline-offset-4 hover:text-brand-muted"
+                      >
+                        Show on map
+                      </button>
+                    </div>
+                    <BranchInventory location={loc} />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </PageSectionContent>
       </PageSection>
 
-      {/* Location Cards */}
-      <div>
-        <PageSection variant="gradient-alt">
-          <PageSectionContent>
-            <div className="mb-12">
-              <h2 className="heading-secondary">All Branches</h2>
+      <PageSection variant="white" role="region" ariaLabel="Store locations map">
+        <PageSectionContent>
+          <h2 ref={mapHeading} tabIndex={-1} className="heading-secondary mb-4 scroll-mt-[calc(var(--header-h)+1rem)]">Find us on the map</h2>
+          {mapVisible ? (
+            <div className="overflow-hidden rounded-2xl border border-stroke-default">
+              <ErrorBoundary fallback={<p role="status" className="p-4 text-fg-muted">Could not load the map. Use Get directions above.</p>}>
+                <Suspense fallback={<p role="status" className="p-4 text-fg-muted">Loading map…</p>}>
+                  <LocationsMap locations={LOCATIONS} activeLocation={activeLocation} setActiveLocation={setActiveLocation} />
+                </Suspense>
+              </ErrorBoundary>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMapVisible(true);
+                mapHeading.current?.focus();
+              }}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-stroke-default px-4 font-semibold text-brand hover:bg-brand-surface"
+            >
+              <MapPin size={18} aria-hidden="true" /> Show map
+            </button>
+          )}
+        </PageSectionContent>
+      </PageSection>
 
-            <PageSectionGrid cols={4}>
-              {LOCATIONS.map(loc => {
-                const now = new Date();
-                const todayKey = DAY_KEYS[now.getDay()];
-                const isOpen = isStoreOpen(loc);
-                const imageData: ImageSet | undefined = IMAGE_MAP[loc.image];
-                const isActive = activeLocation === loc.id;
-                const LocationIcon = getLocationIcon(loc.icon);
-
-                return (
-                  <article
-                    key={loc.id}
-                    className={`card-elevated overflow-hidden border border-stroke-default hover:border-brand-muted ${isActive ? 'ring-4 ring-brand' : ''}`}
-                  >
-                    {/* Image */}
-                    <div className="overflow-hidden relative h-56">
-                      {imageData ? (
-                        <img
-                          src={imageData.default}
-                          srcSet={imageData.srcSet}
-                          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                          alt={`${loc.name} storefront`}
-                          className="object-cover w-full h-full"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="flex justify-center items-center w-full h-full bg-linear-to-br from-brand-fill to-brand-muted">
-                          <LocationIcon size={56} className="text-fg-on-brand" aria-hidden="true" />
-                        </div>
-                      )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleLocationClick(loc);
-                            setActiveLocation(isActive ? null : loc.id);
-                          }}
-                          className={`absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold shadow-sm transition-colors ${
-                            isActive ? 'bg-brand-fill text-fg-on-brand' : 'bg-surface-base/95 text-brand hover:bg-brand-surface'
-                          }`}
-                        >
-                          <MapPin size={16} aria-hidden="true" />
-                          {isActive ? 'Hide from map' : 'Show on map'}
-                        </button>
-                      <div className="absolute top-4 right-4">
-                        <span className={`status-chip ${
-                          isOpen ? 'border-status-success-border bg-status-success-bg text-status-success-fg' : 'border-stroke-default bg-surface-muted text-fg-muted'
-                        }`}>
-                          {isOpen ? 'Open Now' : 'Closed'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="p-6">
-                      <h3 className="flex justify-between items-center mb-3 text-xl font-bold text-brand">
-                        <span className="flex gap-2 items-center">
-                          <LocationIcon size={24} aria-hidden="true" />
-                          {loc.name}
-                        </span>
-                        <button
-                          onClick={(e) => handleDirectionsClick(loc, e)}
-                          className="transition-colors text-brand hover:text-brand-muted"
-                          aria-label={`View ${loc.name} on Google Maps`}
-                        >
-                          <ExternalLink size={20} />
-                        </button>
-                      </h3>
-
-                      {/* Address */}
-                      <div className="mb-4">
-                        <div className="flex gap-2 items-start text-fg-base">
-                          <MapPin size={18} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
-                          <address className="text-sm not-italic">
-                            {loc.address.map((line, i) => (
-                              <span key={i} className="block">{line}</span>
-                            ))}
-                          </address>
-                        </div>
-                      </div>
-
-                      {/* Hours */}
-                      <div className="mb-4">
-                        <div className="flex gap-2 items-start">
-                          <Clock size={18} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
-                          <div className="text-sm">
-                            <div className="flex gap-2 items-center">
-                              <p className="font-bold text-fg-default">
-                                Today ({DAYS[now.getDay()]}): {formatHours(loc.hours, todayKey)}
-                              </p>
-                              <button
-                                type="button"
-                                className="inline-flex justify-center items-center w-7 h-7 rounded-full text-brand transition-colors hover:bg-brand-muted/15 hover:text-brand-muted"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setExpanded(prev => ({...prev, [loc.id]: !prev[loc.id]}));
-                                }}
-                                aria-expanded={expanded[loc.id]}
-                                aria-controls={`hours-${loc.id}`}
-                                aria-label={expanded[loc.id] ? `Hide full hours for ${loc.name}` : `Show full hours for ${loc.name}`}
-                              >
-                                <ChevronDown
-                                  size={16}
-                                  className={`transition-transform ${expanded[loc.id] ? 'rotate-180' : ''}`}
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            </div>
-
-                            {expanded[loc.id] && (
-                              <div
-                                className="mt-3 space-y-1 text-fg-muted"
-                                id={`hours-${loc.id}`}
-                              >
-                                {DAY_KEYS.map((key, i) => (
-                                  <p key={key} className="flex justify-between">
-                                    <span className="font-medium">{DAYS[i]}:</span>
-                                    <span>{formatHours(loc.hours, key)}</span>
-                                  </p>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Inventory Preview */}
-                      <LocationInventoryPreview location={loc} />
-                    </div>
-                  </article>
-                );
-              })}
-            </PageSectionGrid>
-          </PageSectionContent>
-        </PageSection>
-
-        {/* CTA Section */}
-        <PageSection variant="gradient">
-          <InventoryCTA />
-        </PageSection>
-      </div>
+      <PageSection variant="gradient">
+        <InventoryCTA />
+      </PageSection>
     </div>
   );
 }

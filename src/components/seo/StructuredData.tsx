@@ -269,9 +269,7 @@ function generateFAQSchema() {
         author: {
           '@type': 'Organization',
           name: "Lety's Buko Pie"
-        },
-        upvoteCount: '5',
-        dateCreated: '2024-01-01'
+        }
       }
     }))
   };
@@ -482,7 +480,7 @@ export function ProductsSchema() {
 }
 
 export function FAQSchema() {
-  return <StructuredData type="faqpage" />;
+  return <script type="application/ld+json">{JSON.stringify(generateFAQSchema()).replace(/</g, '\\u003c')}</script>;
 }
 
 export function LocationSchema({ locationId }: { locationId: string }) {

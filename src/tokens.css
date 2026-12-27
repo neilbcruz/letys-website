@@ -156,9 +156,7 @@
   /* ─── Component Heights ───────────────────────────────────── */
   --height-card-image: 12rem; /* 192px */
   --height-hero-narrow: 220px;
-  --height-hero-mobile: 60vh;
-  --height-hero-tablet: 70vh;
-  --height-hero-desktop: 80vh;
+  --height-hero-home: min(68svh, 40rem);
 
   /* ─── Border Radius ──────────────────────────────────────── */
   --radius-none: 0;

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getStoreItems, getStockStatus, getDiscountPercentage } from './inventory';
+import { fetchInventorySnapshot, getStoreItems, getStockStatus, getDiscountPercentage } from './inventory';
 
 describe('getStockStatus', () => {
-  it('returns out-of-stock when qty is 0', () => {
-    const result = getStockStatus({ qty: 0, min: 5 });
+  it.each([0, -1])('returns out-of-stock when qty is %s', qty => {
+    const result = getStockStatus({ qty, min: 5 });
     expect(result).toEqual({
       status: 'out-of-stock',
       label: 'Out of Stock',
@@ -64,127 +64,81 @@ describe('getDiscountPercentage', () => {
   });
 });
 
+const FROZEN = { name: 'Frozen Buko Pie', category: 'Main Products', qty: 12, unitPrice: 280 };
 const FEED = {
   stores: [
     {
       id: 'main',
-      kaheroStoreId: "Lety's Buko Pie - Main",
-      name: 'Main',
+      kaheroStoreId: 'legacy-main',
+      isOpen: false,
       products: [
-        { name: 'Buko Pie', category: 'Pies', qty: 12, unitPrice: 280 },
+        FROZEN,
         { name: 'Brownies', category: 'Baked Goods', qty: 0, unitPrice: 185 },
+        { name: 'Revel Bars', category: 'Baked Goods', qty: 10, unitPrice: 185 },
+        { name: 'Bag', category: 'Miscellaneous', qty: 10, unitPrice: 1 },
       ],
     },
-    { id: 'shell', kaheroStoreId: 'shell-store-id', name: 'Shell', products: [] },
+    { id: 'shell', isOpen: true, products: [FROZEN] },
+    { id: 'pansol', products: [FROZEN] },
+    { id: 'empty', products: [] },
   ],
 };
 
-describe('getStoreItems', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
+const mainParams = { storeName: 'main', pageNumber: 1, pageSize: 50 };
+
+function mockFeed(body: unknown = FEED) {
+  const fetchMock = vi.fn(async () => Response.json(body));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+describe('inventory snapshot', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('reads all branches once and keeps branch stock and open status separate', async () => {
+    const fetchMock = mockFeed();
+    const snapshot = await fetchInventorySnapshot();
+    const main = getStoreItems(snapshot, mainParams);
+    const shell = getStoreItems(snapshot, { ...mainParams, storeName: 'shell' });
+    const pansol = getStoreItems(snapshot, { ...mainParams, storeName: 'pansol' });
+    const empty = getStoreItems(snapshot, { ...mainParams, storeName: 'empty' });
+    const missing = getStoreItems(snapshot, { ...mainParams, storeName: 'legacy-main' });
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/api/inventory/availability'), { cache: 'no-store' });
+    expect(main).toMatchObject({ storeOpen: false, storeReported: true });
+    expect(main.items).toMatchObject([
+      { name: 'Frozen Buko Pie', price: 280, originalPrice: 280, discount: 0, stockDetails: { qty: 12, min: 5 } },
+      { name: 'Brownies', stockDetails: { qty: 0, min: 5 } },
+    ]);
+    expect(shell).toMatchObject({ storeOpen: true, storeReported: true, items: [{ name: 'Frozen Buko Pie' }] });
+    expect(pansol).toEqual({ items: [], storeOpen: null, storeReported: true });
+    expect(empty).toEqual({ items: [], storeOpen: null, storeReported: true });
+    expect(missing).toEqual({ items: [], storeOpen: null, storeReported: false });
   });
 
-  it('matches the store by its letys-ops id, not the legacy kaheroStoreId', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(FEED),
-    });
-    vi.stubGlobal('fetch', fetchMock);
+  it('filters a reported branch locally by category and item name', async () => {
+    mockFeed();
+    const snapshot = await fetchInventorySnapshot();
 
-    const { items } = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50 });
-
-    const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toContain('/api/inventory/availability');
-    expect(items).toHaveLength(2);
-    expect(items[0]).toMatchObject({
-      name: 'Buko Pie',
-      price: 280,
-      originalPrice: 280,
-      discount: 0,
-      stockDetails: { qty: 12, min: 5 },
-    });
+    expect(getStoreItems(snapshot, { ...mainParams, category: 'baked', itemName: 'BROWNIE' }).items.map(item => item.name))
+      .toEqual(['Brownies']);
+    expect(getStoreItems(snapshot, { ...mainParams, category: 'main', itemName: 'BROWNIE' }))
+      .toEqual({ items: [], storeReported: true, storeOpen: false });
   });
 
-  it('filters by category and item name case-insensitively', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(FEED),
-    }));
-
-    const pies = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50, category: 'pies' });
-    const search = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50, itemName: 'BROWNIE' });
-
-    expect(pies.items.map(i => i.name)).toEqual(['Buko Pie']);
-    expect(search.items.map(i => i.name)).toEqual(['Brownies']);
+  it('rejects a failed request instead of returning an empty snapshot', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 500 })));
+    await expect(fetchInventorySnapshot()).rejects.toThrow('500');
   });
 
-  it('returns [] for an unknown store id (legacy slug no longer matches)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(FEED),
-    }));
-
-    const { items, storeOpen } = await getStoreItems({ storeName: 'letysbukopie-main', pageNumber: 1, pageSize: 50 });
-    expect(items).toEqual([]);
-    expect(storeOpen).toBeNull();
-  });
-
-  it('throws on HTTP error status', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
-
-    await expect(
-      getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50 })
-    ).rejects.toThrow('500');
-  });
-});
-
-describe('getStoreItems storeOpen (live isOpen field)', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it('reports storeOpen true when the feed says isOpen: true', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ stores: [{ ...FEED.stores[0], isOpen: true }, FEED.stores[1]] }),
-    }));
-
-    const { storeOpen } = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50 });
-
-    expect(storeOpen).toBe(true);
-  });
-
-  it('reports storeOpen false when the feed says isOpen: false', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ stores: [{ ...FEED.stores[0], isOpen: false }, FEED.stores[1]] }),
-    }));
-
-    const { storeOpen } = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50 });
-
-    expect(storeOpen).toBe(false);
-  });
-
-  it('reports storeOpen null when the feed omits isOpen (backend not yet deployed)', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve(FEED),
-    }));
-
-    const { storeOpen } = await getStoreItems({ storeName: 'main', pageNumber: 1, pageSize: 50 });
-
-    expect(storeOpen).toBeNull();
-  });
-
-  it('reports empty items and storeOpen null for an unknown store', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ stores: [{ ...FEED.stores[0], isOpen: true }] }),
-    }));
-
-    const { items, storeOpen } = await getStoreItems({ storeName: 'does-not-exist', pageNumber: 1, pageSize: 50 });
-
-    expect(items).toEqual([]);
-    expect(storeOpen).toBeNull();
+  it.each([
+    null,
+    { stores: [{ id: 'main' }] },
+    { stores: [{ id: 'main', isOpen: 'false', products: [] }] },
+    { stores: [{ id: 'main', products: [{ ...FROZEN, qty: null }] }] },
+    { stores: [{ id: 'main', products: [{ name: 'Frozen Buko Pie', category: 'Main Products', unitPrice: 280 }] }] },
+  ])('rejects a malformed snapshot: %j', async body => {
+    mockFeed(body);
+    await expect(fetchInventorySnapshot()).rejects.toThrow('invalid snapshot');
   });
 });

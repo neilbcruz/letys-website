@@ -1,30 +1,25 @@
-// src/services/inventory.ts
-// Fetches live inventory from the letys-ops public availability feed.
+import { isCustomerVisibleItem } from '@/data/products';
 
-/** Low-stock threshold. letys-ops does not track one, so we apply a fixed minimum. */
 const DEFAULT_MIN_STOCK = 5;
-
-/** Base URL of the letys-ops inventory API, e.g. https://letys-ops.YOUR-SUBNET.workers.dev */
-const INVENTORY_API_URL = (import.meta.env.VITE_LETYS_OPS_API_URL as string | undefined)
+const INVENTORY_API_URL = import.meta.env.VITE_LETYS_OPS_API_URL
   || 'https://letys-ops.letys.workers.dev';
 
-/** Shape of the letys-ops public availability response (one fetch returns all stores). */
-interface PublicAvailabilityResponse {
-  stores: Array<{
-    id: string;
-    kaheroStoreId: string;
-    name: string;
-    /** Live open/closed truth; absent until the letys-ops backend deploys it. */
-    isOpen?: boolean;
-    products: Array<{
-      name: string;
-      category: string;
-      qty: number;
-      unitPrice: number;
-    }>;
-  }>;
+interface FeedProduct {
+  name: string;
+  category: string;
+  qty: number;
+  unitPrice: number;
 }
 
+interface FeedStore {
+  id: string;
+  isOpen?: boolean;
+  products: FeedProduct[];
+}
+
+export interface InventorySnapshot {
+  stores: Array<{ id: string; storeOpen: boolean | null; items: StoreItem[] }>;
+}
 export interface StockDetails {
   qty: number;
   min: number;
@@ -61,166 +56,92 @@ export interface QueryParams {
   itemName?: string;
 }
 
-/**
- * Result of fetching a store's items: the matched items plus the store's live
- * open/closed state from the feed (`storeOpen` is null when the feed did not
- * report `isOpen` or the store is unknown).
- */
 export interface GetStoreItemsResult {
   items: StoreItem[];
   storeOpen: boolean | null;
+  storeReported: boolean;
 }
 
-/**
- * Fetches store items from the letys-ops public availability feed.
- *
- * A single GET request returns every store and its products; the requested
- * store is matched client-side via its Kahero slug. letys-ops carries no
- * discount data, so `originalPrice` mirrors `price` and `discount` is 0.
- *
- * @param params - Query parameters for fetching store items
- * @param params.storeName - letys-ops store id (e.g., 'main')
- * @param params.category - Optional category filter (matched by inclusion)
- * @param params.itemName - Optional case-insensitive name search
- * @returns Promise resolving to the store's items (empty if the store is
- *   unknown) plus `storeOpen`, the live open/closed state from the feed
- *   (null when the feed omitted `isOpen` or the store is unknown)
- * @throws Error if `VITE_LETYS_OPS_API_URL` is unset or the request fails
- *
- * @example
- * ```typescript
- * const { items, storeOpen } = await getStoreItems({
- *   storeName: 'main',
- *   pageNumber: 1,
- *   pageSize: 50,
- *   category: 'Specialties'
- * });
- * ```
- */
-export async function getStoreItems(params: QueryParams): Promise<GetStoreItemsResult> {
-  const { storeName, category = '', itemName = '' } = params;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
 
-  if (!INVENTORY_API_URL) {
-    throw new Error(
-      'VITE_LETYS_OPS_API_URL is not set. Configure the letys-ops inventory API base URL.'
-    );
-  }
+function isFeedProduct(value: unknown): value is FeedProduct {
+  return isRecord(value)
+    && typeof value.name === 'string' && typeof value.category === 'string'
+    && typeof value.qty === 'number' && Number.isFinite(value.qty)
+    && typeof value.unitPrice === 'number' && Number.isFinite(value.unitPrice);
+}
 
+function isFeedStore(value: unknown): value is FeedStore {
+  return isRecord(value) && typeof value.id === 'string'
+    && (value.isOpen === undefined || typeof value.isOpen === 'boolean')
+    && Array.isArray(value.products) && value.products.every(isFeedProduct);
+}
+
+export async function fetchInventorySnapshot(): Promise<InventorySnapshot> {
   const base = INVENTORY_API_URL.replace(/\/+$/, '');
-  const response = await fetch(`${base}/api/inventory/availability`);
-
+  const response = await fetch(`${base}/api/inventory/availability`, { cache: 'no-store' });
   if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+    throw new Error(`Inventory request failed (${response.status}).`);
   }
 
-  const result: PublicAvailabilityResponse = await response.json();
-
-  const store = result.stores.find(s => s.id === storeName);
-  if (!store) {
-    return { items: [], storeOpen: null };
+  const feed: unknown = await response.json();
+  if (!isRecord(feed) || !Array.isArray(feed.stores) || !feed.stores.every(isFeedStore)) {
+    throw new Error('The inventory service returned an invalid snapshot.');
   }
-
-  const categoryLower = category.toLowerCase();
-  const itemNameLower = itemName.toLowerCase();
-  const matched = store.products.filter(product => {
-    const matchesCategory =
-      !category || product.category.toLowerCase().includes(categoryLower);
-    const matchesName =
-      !itemName || product.name.toLowerCase().includes(itemNameLower);
-    return matchesCategory && matchesName;
-  });
 
   return {
-    items: matched.map(product => ({
-      name: product.name,
-      category: product.category,
-      price: product.unitPrice,
-      originalPrice: product.unitPrice,
-      discount: 0,
-      stockDetails: { qty: product.qty, min: DEFAULT_MIN_STOCK },
-      categoryId: '',
-      minPrice: 0,
-      maxPrice: 0,
-      isParentItem: false,
-      itemId: '',
-      discountUnit: '',
-      discountName: '',
-      imagePath: '',
-      color: null,
-      options: [],
-      modifiers: [],
-      symbol: '',
-      allowNegativeStock: false,
-      description: null,
+    stores: feed.stores.map(store => ({
+      id: store.id,
+      storeOpen: store.isOpen ?? null,
+      items: store.products.filter(product => isCustomerVisibleItem(store.id, product)).map(toStoreItem),
     })),
-    storeOpen: store.isOpen ?? null,
   };
 }
 
-/**
- * Gets items for a specific category from a store
- *
- * Convenience function that wraps getStoreItems with category filtering
- *
- * @param storeName - Store identifier (e.g., 'main')
- * @param category - Category name to filter by (e.g., 'Specialties')
- * @param pageSize - Number of items to fetch (default: 50)
- * @returns Promise resolving to array of filtered store items
- *
- * @example
- * ```typescript
- * const specialtyItems = await getItemsByCategory(
- *   'main',
- *   'Specialties',
- *   50
- * );
- * ```
- */
-export async function getItemsByCategory(
-  storeName: string,
-  category: string,
-  pageSize: number = 50
-): Promise<StoreItem[]> {
-  return (await getStoreItems({
-    storeName,
-    pageNumber: 1,
-    pageSize,
-    category,
-  })).items;
+function toStoreItem(product: FeedProduct): StoreItem {
+  return {
+    name: product.name,
+    category: product.category,
+    price: product.unitPrice,
+    originalPrice: product.unitPrice,
+    discount: 0,
+    stockDetails: { qty: product.qty, min: DEFAULT_MIN_STOCK },
+    categoryId: '',
+    minPrice: 0,
+    maxPrice: 0,
+    isParentItem: false,
+    itemId: '',
+    discountUnit: '',
+    discountName: '',
+    imagePath: '',
+    color: null,
+    options: [],
+    modifiers: [],
+    symbol: '',
+    allowNegativeStock: false,
+    description: null,
+  };
 }
 
-/**
- * Searches for items by product name
- *
- * Performs a text search across store inventory
- *
- * @param storeName - Store identifier (e.g., 'main')
- * @param itemName - Product name or partial name to search for
- * @param pageSize - Number of results to return (default: 50)
- * @returns Promise resolving to array of matching store items
- *
- * @example
- * ```typescript
- * const results = await searchItems(
- *   'main',
- *   'Buko Pie',
- *   20
- * );
- * ```
- */
-export async function searchItems(
-  storeName: string,
-  itemName: string,
-  pageSize: number = 50
-): Promise<StoreItem[]> {
-  return (await getStoreItems({
-    storeName,
-    pageNumber: 1,
-    pageSize,
-    itemName,
-  })).items;
-}
+export function getStoreItems(
+  snapshot: InventorySnapshot | undefined,
+  { storeName, category = '', itemName = '' }: QueryParams,
+): GetStoreItemsResult {
+  const store = snapshot?.stores.find(store => store.id === storeName);
+  const categoryLower = category.toLowerCase();
+  const itemNameLower = itemName.toLowerCase();
+  const items = store?.items ?? [];
 
+  return {
+    items: category || itemName ? items.filter(item =>
+      item.category.toLowerCase().includes(categoryLower) && item.name.toLowerCase().includes(itemNameLower)
+    ) : items,
+    storeOpen: store?.storeOpen ?? null,
+    storeReported: store !== undefined,
+  };
+}
 /**
  * Determines stock status for display purposes
  *
@@ -251,7 +172,7 @@ export function getStockStatus(stockDetails: StockDetails): {
 } {
   const { qty, min } = stockDetails;
 
-  if (qty === 0) {
+  if (qty <= 0) {
     return {
       status: 'out-of-stock',
       label: 'Out of Stock',
